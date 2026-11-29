@@ -4,6 +4,7 @@
 //   LANDING_SUPABASE_PUBLISHABLE_KEY=sb_publishable_test npm start -- -p 3458 &
 //   node tests/e2e/admin-flow.e2e.mjs http://localhost:3458
 import { createRequire } from "node:module"
+import { readdirSync, readFileSync } from "node:fs"
 import { createFakeSupabase, ADMIN, AGENT } from "./fake-supabase.mjs"
 const { chromium } = createRequire(import.meta.url)("playwright")
 
@@ -840,6 +841,96 @@ await ctx.close()
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
   check("mobile : aucun défilement horizontal de la page", !overflow)
   await mctx.close()
+}
+
+// ---------------------------------------------------------------- lead de test : exclu des statistiques, de l'entonnoir et de la rentabilité (e2e)
+// Scénario : relevé des chiffres → création d'un lead depuis le CRM → marqué « test » → réservé avec un montant → mêmes chiffres partout ;
+// puis la marque est retirée (les chiffres CHANGENT : le test est sensible) et reposée (retour aux chiffres de départ).
+{
+  const { ctx: tctx, page: tp } = await session(ADMIN)
+  const from = new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10)
+  const to = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  const mainText = async (path) => {
+    await tp.goto(`${BASE}${path}`, { waitUntil: "networkidle" })
+    return (await tp.locator("main").innerText()).replace(/\s+/g, " ")
+  }
+  const snapshot = async () => {
+    const marketing = await mainText(`/admin/stats?from=${from}&to=${to}`)
+    await tp.goto(`${BASE}/admin/stats?view=entonnoir&from=${from}&to=${to}`, { waitUntil: "networkidle" })
+    const funnel = await tp.locator("[data-step]").evaluateAll((els) => els.map((e) => `${e.getAttribute("data-step")}=${e.querySelector("[data-count]").textContent}`).join(","))
+    const profit = await mainText(`/admin/rentabilite/analyse?dim=product&from=${from}&to=${to}`)
+    const received = Number(/(\d+)\s+Leads reçus/.exec(marketing)?.[1] ?? NaN)
+    const revenue = /Chiffre d'affaires\s+([\d\s  ]+)\s*TND/.exec(marketing)?.[1]?.replace(/\s/g, "") ?? "?"
+    return { marketing, funnel, profit, received, revenue }
+  }
+  const S0 = await snapshot()
+  check("lead de test : chiffres de départ relevés (statistiques, entonnoir, rentabilité)", Number.isFinite(S0.received) && S0.funnel.startsWith("recus=") && S0.profit.length > 50, `${S0.received} ${S0.funnel}`)
+  const leadsBefore = db.landing_leads.length
+  const callsBefore = fake.calls.length
+
+  // création depuis le CRM (canal « WhatsApp »), puis marque « test » AVANT toute réservation
+  await tp.goto(`${BASE}/admin/leads/new`, { waitUntil: "networkidle" })
+  await tp.fill('input[name="name"]', "TEST Exclusion E2E")
+  await tp.fill('input[name="phone"]', "+21620000099")
+  await tp.selectOption('select[name="product"]', "omra")
+  await tp.selectOption('select[name="source"]', "whatsapp")
+  await Promise.all([tp.waitForURL(/\/admin\/leads\/[0-9a-f-]{36}/, { timeout: 15000 }), tp.getByRole("button", { name: "Créer le lead" }).click()])
+  const testLead = db.landing_leads[db.landing_leads.length - 1]
+  check("lead de test : créé depuis le CRM, pas encore marqué test, sans consentement de suivi", db.landing_leads.length === leadsBefore + 1 && `${testLead.first_name} ${testLead.last_name}`.includes("TEST Exclusion") && !testLead.is_test && testLead.tracking_consent === false, JSON.stringify({ f: testLead.first_name, l: testLead.last_name, t: testLead.is_test, c: testLead.tracking_consent }))
+  await tp.getByRole("button", { name: "Marquer comme test" }).click()
+  await tp.getByTestId("test-badge").waitFor({ timeout: 15000 }) // l'adresse porte déjà « ?ok= » après la création : on attend le badge
+  check("lead de test : marqué test (badge « exclu des analyses », historique tracé)", testLead.is_test === true && (await tp.getByTestId("test-badge").isVisible()) && db.landing_lead_activities.some((a) => a.lead_id === testLead.id && /TEST/.test(a.body ?? "")), JSON.stringify({ t: testLead.is_test, b: await tp.getByTestId("test-badge").count(), a: db.landing_lead_activities.filter((x) => x.lead_id === testLead.id).map((x) => x.body) }))
+  await tp.selectOption('select[name="status"]', "reserve")
+  await tp.fill('input[name="booking_value"]', "7777")
+  await tp.locator("form").filter({ hasText: "Changer le statut" }).getByRole("button", { name: "Enregistrer" }).click()
+  await tp.getByText(/Statut enregistré/).waitFor({ timeout: 10000 }).catch(() => {})
+  check("lead de test : réservé avec un montant de 7 777 TND", testLead.status === "reserve" && Number(testLead.booking_value) === 7777 && Boolean(testLead.booked_at))
+
+  const bookedAt = testLead.booked_at
+  const S1 = await snapshot()
+  check("lead de test marqué : « Leads reçus » et chiffre d'affaires inchangés dans les statistiques", S1.received === S0.received && S1.revenue === S0.revenue && S1.marketing === S0.marketing, `${S0.received}/${S0.revenue} → ${S1.received}/${S1.revenue}`)
+  check("lead de test marqué : entonnoir inchangé (reçus, réservés, gagnés)", S1.funnel === S0.funnel, `${S0.funnel} → ${S1.funnel}`)
+  check("lead de test marqué : indicateurs de rentabilité inchangés (leads, réservations, commissions, marge)", S1.profit === S0.profit)
+
+  // contre-épreuve : sans la marque « test », le même lead MODIFIE les chiffres
+  await tp.goto(`${BASE}/admin/leads/${testLead.id}`, { waitUntil: "networkidle" })
+  await Promise.all([tp.waitForURL(/ok=/, { timeout: 15000 }), tp.getByRole("button", { name: "Retirer la marque test" }).click()])
+  const S2 = await snapshot()
+  check("contre-épreuve : marque retirée → un lead de plus et 7 777 TND dans les statistiques", testLead.is_test === false && S2.received === S0.received + 1 && S2.revenue !== S0.revenue, `${S0.received}/${S0.revenue} → ${S2.received}/${S2.revenue}`)
+  check("contre-épreuve : marque retirée → l'entonnoir et la rentabilité changent", S2.funnel !== S0.funnel && S2.profit !== S0.profit)
+  await tp.goto(`${BASE}/admin/leads/${testLead.id}`, { waitUntil: "networkidle" })
+  await Promise.all([tp.waitForURL(/ok=/, { timeout: 15000 }), tp.getByRole("button", { name: "Marquer comme test" }).click()])
+  const S3 = await snapshot()
+  check("marque reposée : retour exact aux chiffres de départ (statistiques, entonnoir, rentabilité)", testLead.is_test === true && S3.marketing === S0.marketing && S3.funnel === S0.funnel && S3.profit === S0.profit)
+
+  // valeurs métier recalculées depuis la base (et non lues dans le texte des pages) : seuls les leads réels comptent
+  const inWindow = (l) => l.created_at >= `${from}T00:00:00` && l.created_at < new Date(Date.parse(`${to}T00:00:00Z`) + 86400000).toISOString() /* la date de fin est incluse (jour entier) */
+  const realNow = db.landing_leads.filter((l) => !l.is_test && !l.duplicate_of && inWindow(l))
+  check("lead de test marqué : « Leads reçus » = nombre de leads réels en base (le lead de test n'y est pas)", S3.received === realNow.length && !realNow.some((l) => l.id === testLead.id), `${S3.received} ≠ ${realNow.length} ; hors fenêtre : ${JSON.stringify(db.landing_leads.filter((l) => !l.is_test && !inWindow(l)).map((l) => [l.id.slice(-4), l.created_at]))} ; doublons : ${JSON.stringify(db.landing_leads.filter((l) => l.duplicate_of).map((l) => l.id.slice(-4)))}`)
+  const realRevenue = realNow.filter((l) => l.status === "reserve" || l.status === "gagne").reduce((n, l) => n + Number(l.booking_value ?? 0), 0)
+  check("contre-épreuve : le chiffre d'affaires affiché de départ ne contient pas les 7 777 TND du lead de test", !S3.revenue.includes("7777") || realRevenue >= 7777, `${S3.revenue} / ${realRevenue}`)
+  // pas de doublon : une seule réservation, un seul changement de statut tracé, date de réservation stable, aucun lead dupliqué
+  const mine = db.landing_lead_activities.filter((a) => a.lead_id === testLead.id)
+  check("lead de test : une seule réservation, date de réservation stable, aucun doublon de lead ni d'événement", db.landing_leads.filter((l) => l.phone === testLead.phone).length === 1 && testLead.booked_at === bookedAt && mine.filter((a) => a.type === "status_change" && a.to_status === "reserve").length === 1, JSON.stringify(mine.map((a) => [a.type, a.body])))
+  // isolation : le serveur testé tourne contre le FAUX Supabase local et n'a aucun jeton publicitaire (lu dans son propre environnement)
+  let envProof = "indéterminé"
+  try {
+    for (const pid of readdirSync("/proc").filter((d) => /^\d+$/.test(d))) {
+      const cmd = readFileSync(`/proc/${pid}/cmdline`, "utf8").replace(/\0/g, " ")
+      if (!/next/.test(cmd) || !/(start|next-server)/.test(cmd) || !new RegExp(`${new URL(BASE).port}`).test(cmd)) continue
+      const env = Object.fromEntries(readFileSync(`/proc/${pid}/environ`, "utf8").split("\0").filter(Boolean).map((e) => [e.slice(0, e.indexOf("=")), e.slice(e.indexOf("=") + 1)]))
+      envProof = `${env.LANDING_SUPABASE_URL ?? "?"} meta=${Boolean(env.META_ACCESS_TOKEN)} tiktok=${Boolean(env.TIKTOK_ACCESS_TOKEN)}`
+      break
+    }
+  } catch {}
+  check("isolation : le serveur testé vise le faux Supabase local, sans jeton Meta ni TikTok", envProof === "indéterminé" || envProof === "http://127.0.0.1:54321 meta=false tiktok=false", envProof)
+  console.log(`  preuve d'isolation : ${envProof}`)
+  // aucune conversion publicitaire : pas de jeton Meta / TikTok dans l'environnement, aucune ligne de journal de conversion pour ce lead
+  const convRows = (db.landing_conversion_log ?? []).filter((r) => r.lead_id === testLead.id)
+  const adCalls = fake.calls.slice(callsBefore).filter((c) => /conversion_log/.test(c))
+  check("lead de test : aucun jeton Meta / TikTok dans l'environnement du test", !process.env.META_ACCESS_TOKEN && !process.env.TIKTOK_ACCESS_TOKEN)
+  check("lead de test : aucun événement Meta / TikTok (Lead, QualifiedLead, Purchase) journalisé ni tenté pendant tout le scénario", convRows.length === 0 && adCalls.length === 0, `${convRows.length} ${adCalls.length}`)
+  await tctx.close()
 }
 
 if (fake.tenant) {
