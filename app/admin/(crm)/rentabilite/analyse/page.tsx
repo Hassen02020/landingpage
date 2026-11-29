@@ -3,6 +3,7 @@ import { can } from "@/lib/permissions"
 import { currentStaff } from "@/lib/server/auth"
 import { loadProfitability } from "@/lib/server/profitability"
 import { parsePeriod } from "@/lib/server/stats"
+import { confirmationCoverage } from "@/lib/server/booking-confirmations"
 import type { Dimension, GroupRow, Metrics } from "@/lib/ad-economics"
 import { isConventionalCampaign } from "@/lib/campaign-name"
 
@@ -63,6 +64,7 @@ export default async function AnalysePage({ searchParams }: { searchParams: { di
   const dim = (DIMS.find((d) => d.key === searchParams.dim)?.key ?? "campaign") as Dimension
   const period = parsePeriod(searchParams.from, searchParams.to, 30)
   const data = await loadProfitability(period, dim)
+  const cov = await confirmationCoverage(period)
   const { result } = data
   const t = result.total.metrics
   const q = (d: string) => `/admin/rentabilite/analyse?dim=${d}&from=${period.from}&to=${period.to}`
@@ -102,6 +104,7 @@ export default async function AnalysePage({ searchParams }: { searchParams: { di
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card label="Dépensé pour attirer un client" value={tnd(t.costPerBooking)} note={t.costPerBooking === null ? "non calculable (aucune dépense ou aucune réservation)" : "dépenses ÷ réservations"} />
         <Card label="Réservations à commission confirmée" value={`${t.confirmedBookings} / ${t.bookings}`} note="commission confirmée par un administrateur (ni confirmation du fournisseur, ni paiement) · total = dossiers réservés" />
+        <Card label="Réservations confirmées (fournisseur + paiement)" value={!cov.migrationApplied || cov.entered === 0 ? "Non renseigné" : `${cov.confirmed} / ${cov.booked}`} note={!cov.migrationApplied ? "fonction non activée sur cette base" : `${cov.entered} dossier(s) renseigné(s) sur ${cov.booked} réservé(s) · « Non renseigné » n'est ni confirmé ni refusé`} />
         <Card label="Commission conservée" value={tnd(t.commissionConfirmed)} note={`+ ${tnd(t.commissionProvisional)} encore provisoire`} tone="warn" />
         <Card label="Reste après tous les coûts" value={signed(t.marginConfirmed)} note="marge nette confirmée (définitive)" tone={tone(t.marginConfirmed)} />
       </div>
