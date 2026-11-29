@@ -7,6 +7,7 @@ import { logActivity, type Actor, type LeadRow } from "@/lib/server/crm"
 import { bookingConfirmationState, validateConfirmationForm, validatePaymentTerms, type BookingConfirmationState, type ConfirmationForm, type DepositKind } from "@/lib/booking-confirmation"
 import { selectLeadsExcludingDuplicates } from "@/lib/server/lead-scope"
 import { isBooking } from "@/lib/status"
+import { periodFilter, type Period } from "@/lib/server/stats"
 
 export interface ConfirmationRow extends ConfirmationForm { id: number; lead_id: string; entered_by: string | null; updated_by: string | null; created_at: string; updated_at: string }
 export interface OfferTerms {
@@ -112,4 +113,27 @@ export async function offersWithoutTerms(): Promise<{ migrationApplied: boolean;
     if (!unavailable(e)) throw e
     return { migrationApplied: false, rows: [] }
   }
+}
+
+export interface ConfirmationCoverage {
+  migrationApplied: boolean
+  /** Dossiers réservés ou gagnés créés sur la période. */
+  booked: number
+  /** Dont la confirmation a été saisie (état ≠ « Non renseigné »). */
+  entered: number
+  /** Dont l'état est « Confirmée » (fournisseur + conditions de paiement définies + paiement respecté). */
+  confirmed: number
+}
+
+/** Étape 5 : couverture de la confirmation sur la période. « Non renseigné » n'est jamais compté comme confirmé ni comme refusé. */
+export async function confirmationCoverage(period: Period): Promise<ConfirmationCoverage> {
+  const leads = await selectLeadsExcludingDuplicates<{ id: string; offer_id: string | null }>(`select=id,offer_id&status=in.(reserve,gagne)&${periodFilter("created_at", period)}&limit=5000`)
+  const { migrationApplied, states } = await confirmationStates(leads)
+  let entered = 0
+  let confirmed = 0
+  for (const s of Array.from(states.values())) {
+    if (s !== "non_renseigne") entered++
+    if (s === "confirmee") confirmed++
+  }
+  return { migrationApplied, booked: leads.length, entered, confirmed }
 }
