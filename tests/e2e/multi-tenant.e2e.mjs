@@ -214,6 +214,52 @@ const B = await session(BOB.email, BOB.password)
   await M.page.locator('form:has(select[name="assigned_to"]) button').click()
   await M.page.waitForTimeout(1500)
   check("manager : réaffecte le lead d'un collègue", db.landing_leads.find((l) => l.id === theirs.id).assigned_to === AGENT_ID)
+  // ---- L7b : le manager confirme la réservation d'un dossier qui n'est PAS le sien (e2e) ----
+  {
+    const OFFER1 = "aaaaaaaa-0000-4000-8000-000000000001"
+    const today = new Date(Date.now() - 86400000).toISOString().slice(0, 10) // hier (UTC) : jamais « dans le futur », quel que soit le fuseau
+    const bk = db.landing_leads.find((l) => l.id === free2.id)
+    Object.assign(bk, { status: "reserve", booking_value: 5500, booked_at: new Date().toISOString(), offer_id: OFFER1, assigned_to: AGENT_ID }) // dossier réservé d'un collègue (jeu de données)
+    const confirmations = () => db.landing_booking_confirmations.filter((c) => c.lead_id === bk.id)
+    const state = async (page) => (await page.getByTestId("booking-state").innerText()).trim()
+    await open(M.page, `/admin/leads/${bk.id}`)
+    check("manager L7b : la fiche d'un dossier réservé d'un collègue s'ouvre avec le bloc de confirmation, état « Non renseigné »", (await state(M.page)) === "Non renseigné" && (await M.page.getByRole("button", { name: "Enregistrer la confirmation" }).count()) === 1)
+    await M.page.selectOption('select[name="supplier_confirmed"]', "oui")
+    await M.page.fill('input[name="supplier_confirmed_on"]', today)
+    await M.page.fill('input[name="supplier_proof_note"]', "mail du fournisseur")
+    await M.page.selectOption('select[name="payment_respected"]', "oui")
+    await M.page.fill('input[name="payment_respected_on"]', today)
+    await Promise.all([M.page.waitForURL(/ok=/, { timeout: 15000 }), M.page.getByRole("button", { name: "Enregistrer la confirmation" }).click()])
+    check("manager L7b : saisie enregistrée, saisie par le manager ; offre SANS conditions de paiement → « Conditions de paiement non définies », jamais « Confirmée »", (await state(M.page)) === "Conditions de paiement non définies" && confirmations().length === 1 && confirmations()[0].supplier_confirmed === "oui" && confirmations()[0].entered_by === MANAGER.id, JSON.stringify(confirmations()))
+    check("manager L7b : l'historique du dossier porte l'auteur « manager » et un libellé court, sans la mention saisie", db.landing_lead_activities.some((a) => a.lead_id === bk.id && a.type === "booking_confirmation_changed" && a.actor_id === MANAGER.id && a.body === "Fournisseur : oui · Paiement : oui") && !JSON.stringify(db.landing_lead_activities).includes("mail du fournisseur"))
+    // le manager ne peut PAS définir les conditions de paiement (administrateur seul) : ni l'écran, ni la route
+    const mCat = await open(M.page, "/admin/catalogue")
+    check("manager L7b : le Catalogue (conditions de paiement) lui est fermé et l'offre reste « non définie »", /réservée|réservé/.test(mCat.text) && db.landing_offers.find((o) => o.id === OFFER1).payment_terms_defined === false)
+    const offersBefore = db.landing_offers.length
+    const catId = db.landing_categories[0].id
+    const closedPaths = ["/admin/catalogue?tab=archivees", `/admin/catalogue/offres/${OFFER1}`, `/admin/catalogue/categories/${catId}`]
+    const closed = []
+    for (const path of closedPaths) closed.push({ path, ok: /réservée|réservé/.test((await open(M.page, path)).text) })
+    check("manager L7b : les routes directes du Catalogue (archives, fiche offre, fiche catégorie) lui restent fermées, rien n'est créé", closed.every((c) => c.ok) && db.landing_offers.length === offersBefore && db.landing_offers.find((o) => o.id === OFFER1).payment_terms_defined === false, JSON.stringify(closed))
+    // l'administrateur définit les conditions de l'offre ; le manager revoit alors la fiche : « Confirmée »
+    await open(A.page, "/admin/catalogue")
+    const block = A.page.locator("#conditions-paiement details").filter({ hasText: "الفوج الأول" }).first()
+    await block.locator("summary").click()
+    await block.locator('select[name="deposit_kind"]').selectOption("pourcentage")
+    await block.locator('input[name="deposit_value"]').fill("30")
+    await Promise.all([A.page.waitForURL(/ok=/, { timeout: 15000 }), block.getByRole("button", { name: "Marquer les conditions comme définies" }).click()])
+    check("manager L7b : conditions définies par l'ADMINISTRATEUR (jeu de données de test : 30 %)", db.landing_offers.find((o) => o.id === OFFER1).payment_terms_defined === true)
+    await open(M.page, `/admin/leads/${bk.id}`)
+    check("manager L7b : confirmation fournisseur + paiement respecté + conditions définies → « Confirmée » sur la fiche du manager", (await state(M.page)) === "Confirmée")
+    check("manager L7b : une seule ligne de confirmation, aucune suppression, dossier toujours réservé et affecté au collègue", confirmations().length === 1 && bk.status === "reserve" && bk.assigned_to === AGENT_ID && !fake.calls.some((c) => c.startsWith("DELETE ") && c.includes("booking_confirmations")))
+    const conf = confirmations()[0]
+    check("manager L7b : auteur réel conservé (saisie et dernière modification par le manager), dossier de l'organisation Easy2Book", conf.entered_by === MANAGER.id && conf.updated_by === MANAGER.id && bk.organization_id === E2B && (conf.organization_id ?? E2B) === E2B && db.landing_booking_confirmations.every((c) => c.organization_id === undefined || c.organization_id === E2B || c.lead_id !== bk.id), JSON.stringify({ e: conf.entered_by, u: conf.updated_by }))
+    check("manager L7b : aucun changement d'affectation tracé sur le dossier, justification présente seulement dans la table des confirmations", !db.landing_lead_activities.some((a) => a.lead_id === bk.id && a.type === "assignment") && Object.entries(db).every(([t, rows]) => t === "landing_booking_confirmations" || !JSON.stringify(rows).includes("mail du fournisseur")))
+    // contre-épreuve de cloisonnement : le manager d'Easy2Book n'accède pas au dossier réservé de l'autre entreprise
+    const bobBooked = bobLeads().find((l) => l.status === "reserve")
+    const bobPage = await open(M.page, `/admin/leads/${bobBooked.id}`)
+    check("manager L7b : le dossier réservé de Bob SARL reste invisible (404) et sans confirmation créée", bobPage.status === 404 && db.landing_booking_confirmations.every((c) => c.lead_id !== bobBooked.id))
+  }
   check("manager : le rôle est enregistré comme manager dans l'organisation d'Easy2Book", db.organization_members.some((m) => m.user_id === MANAGER.id && m.organization_id === E2B && m.role === "manager"))
   await M.ctx.close()
   await open(A.page, "/admin/equipe")
