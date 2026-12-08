@@ -73,7 +73,7 @@ const block = (id: string, type: DesignBlock["type"], title: string, over: Parti
 export const SERVICES = [
   { title: `فندق ${MAKKAH_HOTEL} — مكة المكرمة`, text: "الإقامة في مكة المكرمة، حي العزيزية، منطقة محبس الجن، شارع الطحان. المسافة إلى المسجد الحرام: حوالي 2,7 كم (مسافة تقريبية)." },
   { title: `فندق ${MEDINA_HOTEL} — المدينة المنورة`, text: "فندق اقتصادي في المدينة المنورة، يقع في منطقة المناخة على طريق السلام، على بُعد نحو 3 إلى 12 دقيقة سيرًا على الأقدام من المسجد النبوي.\nالموقع: 2365 طريق السلام، المناخة، المدينة المنورة 42311، قريب من الأسواق والمطاعم والخدمات.\nالإقامة بالمدينة المنورة: من يوم العيد إلى يوم سفر العودة." },
-  { title: "الطيران", text: "تونس – جدة، ثم المدينة المنورة – تونس، على متن الخطوط القطرية." },
+  { title: "الطيران", text: "تونس – جدة، ثم المدينة المنورة – تونس، على متن الخطوط القطرية، مع توقف بالدوحة في الذهاب وفي العودة. الجدول مفصّل أسفل الصفحة." },
 ]
 
 export const CONDITIONS = [
@@ -112,6 +112,9 @@ export const DESIGN: PageDesign = (() => {
       images: ["/hotel/manazil-facade.webp"],
     }),
     block("hot0004", "gallery", "صور فندق منازل الرحمة", { images: ["/hotel/manazil-hall.webp", "/hotel/manazil-couloir.webp", "/hotel/manazil-chambre-1.webp", "/hotel/manazil-chambre-2.webp"] }),
+    block("vol0001", "text", "برنامج الطيران", {
+      text: "الذهاب — 17 فيفري 2027 (المدة الجملية: 9 س و40 د)\n• QR 1400 — تونس قرطاج (TUN) 16:00 ← الدوحة (DOH) 23:15 — بوينغ 789\n• توقف بالدوحة: 1 س و45 د\n• QR 1184 — الدوحة (DOH) 01:00 (18 فيفري) ← جدة (JED) 03:40 — إيرباص 359\n\nالعودة — 15 مارس 2027 (المدة الجملية: 19 س و20 د)\n• QR 1177 — المدينة المنورة (MED) 20:15 ← الدوحة (DOH) 22:20 — إيرباص 320\n• توقف بالدوحة: 11 س و5 د\n• QR 1399 — الدوحة (DOH) 09:25 (16 مارس) ← تونس قرطاج (TUN) 13:35 — بوينغ 789\n\nالخطوط الجوية القطرية، الدرجة السياحية. الجدول حسب مواعيد شركة الطيران ويؤكده مستشار Easy2Book عند الحجز.",
+    }),
   ]
   d.sections = [
     { key: "services", visible: true },
@@ -121,6 +124,7 @@ export const DESIGN: PageDesign = (() => {
     { key: "block:hot0002", visible: true },
     { key: "block:hot0003", visible: true },
     { key: "block:hot0004", visible: true },
+    { key: "block:vol0001", visible: true },
     { key: "inclusions", visible: false },
     { key: "testimonials", visible: false },
     { key: "faq", visible: true },
