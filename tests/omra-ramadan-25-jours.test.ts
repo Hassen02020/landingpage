@@ -47,6 +47,7 @@ describe("page « عمرة 25 يوم » (/omra-ramadan-25-jours)", () => {
     expect(JSON.stringify(FAQ)).not.toContain("النموذج")
     const page = readFileSync("app/omra-ramadan-25-jours/page.tsx", "utf8")
     expect(page).toContain("LandingView")
+    expect(page).toMatch(/<LandingView[^>]*\sdirect\s*\/>/)
     expect(page).toContain("index: false")
     expect(page).not.toMatch(/withPublicOrg|lookupPublicCategory/)
   })
