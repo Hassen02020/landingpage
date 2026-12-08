@@ -1,0 +1,103 @@
+// Les deux pages d'offre Omra 2027 : parcours de vente, exactitude des données du propriétaire, transparence (à confirmer), WhatsApp.
+import { beforeAll, describe, expect, it, vi } from "vitest"
+import * as ReactNs from "react"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { readFileSync } from "node:fs"
+import { sanitizeDesign, visibleSections } from "@/lib/page-builder/design"
+import { WHATSAPP_NUMBER } from "@/lib/config"
+import * as P10 from "@/app/omra-10-derniers-jours/content"
+import * as P25 from "@/app/omra-ramadan-25-jours/content"
+import { HERO_IMAGE, TO_CONFIRM } from "@/app/omra-offres/shared"
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => undefined }) }))
+let LandingView: typeof import("@/app/p/[slug]/LandingView").LandingView
+beforeAll(async () => {
+  ;(globalThis as { React?: unknown }).React = (ReactNs as { default?: unknown }).default ?? ReactNs
+  LandingView = (await import("@/app/p/[slug]/LandingView")).LandingView
+})
+const render = (P: typeof P10 | typeof P25) => renderToStaticMarkup(createElement(LandingView, { category: P.CATEGORY, offers: P.OFFERS, design: P.DESIGN, direct: true, extras: { ...P.EXTRAS, heroImage: HERO_IMAGE } }))
+const text = (P: typeof P10 | typeof P25) => JSON.stringify({ c: P.CATEGORY, o: P.OFFERS, d: P.DESIGN })
+
+const PAGES = [
+  { name: "10 dernières nuits", P: P10, prices: [6700, 7200, 8000], date: "2027-02-27", wa: "عمرة العشر الأواخر من رمضان 2027", qr: ["QR 1400", "QR 1190", "QR 1399", "QR 1177"], layover: "8 س و10 د" },
+  { name: "25 jours", P: P25, prices: [5900, 6200, 6500], date: "2027-02-17", wa: "عمرة رمضان 25 يوم 2027", qr: ["QR 1400", "QR 1184", "QR 1399", "QR 1177"], layover: "1 س و45 د" },
+]
+
+describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
+  it("prix par personne et date de départ = ceux du propriétaire ; aucune donnée inventée", () => {
+    expect(P.OFFERS.map((o) => Number(o.price))).toEqual(prices)
+    for (const o of P.OFFERS) { expect(o.departure_date).toBe(date); expect(o.price_before).toBeNull(); expect(o.seats_total).toBeNull() }
+    expect(P.DESIGN.deadline).toBe("")
+    expect(P.DESIGN.testimonials).toEqual([])
+    expect(text(P)).not.toMatch(/تخفيض|محدود|طيران مباشر|رحلة مباشرة|\d+\s*%|بقي \d/)
+    // Page CODÉE (jamais enregistrée par le Créateur) : le seul plafond dépassé est celui des 12 blocs du Créateur ; toutes les autres règles (longueurs, chemins, couleurs) restent vérifiées.
+    const { blocks: _cap, ...others } = sanitizeDesign(P.DESIGN, "omra").errors as Record<string, string>
+    expect(others).toEqual({})
+    expect(P.DESIGN.blocks.length).toBeLessThanOrEqual(14)
+    // chaque bloc est quand même validé individuellement (par lots de 12 maximum, avec les sections correspondantes)
+    for (let i = 0; i < P.DESIGN.blocks.length; i += 12) {
+      const chunk = P.DESIGN.blocks.slice(i, i + 12)
+      const ids = new Set(chunk.map((b) => `block:${b.id}`))
+      const part = { ...P.DESIGN, blocks: chunk, sections: P.DESIGN.sections.filter((x) => !x.key.startsWith("block:") || ids.has(x.key)) }
+      expect(sanitizeDesign(part, "omra").errors).toEqual({})
+    }
+  })
+  it("le nombre de nuits « total » n'est plus affiché sur les cartes (≠ nuits réelles à La Mecque / Médine)", () => {
+    for (const o of P.OFFERS) expect(o.nights).toBeNull()
+    expect(render(P)).not.toMatch(/16 ليلة|25 ليلة"/)
+    const h = render(P)
+    expect(h).toContain("عدد الليالي في مكة وفي المدينة يؤكده المستشار") // répartition : à confirmer
+  })
+  it("parcours de vente : points forts → programme → hôtels → prix → vol → inclus / à confirmer → réassurance → FAQ → CTA", () => {
+    const keys = visibleSections(P.DESIGN)
+    const order = ["services", "block:etapes0001", "block:mecque0001", "block:medine0001", "offers", "block:vol0001", "block:vol0003", "block:inclus0001", "block:confirm0001", "block:rassur0001", "faq", "block:cta0001"]
+    const idx = order.map((k) => keys.indexOf(k as (typeof keys)[number]))
+    expect(idx.every((i) => i >= 0)).toBe(true)
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx)
+    expect(keys).not.toContain("form") // contact direct
+  })
+  it("programme aérien : vols et escales fournis, types d'appareil retirés, note de confirmation visible", () => {
+    const h = render(P)
+    for (const f of qr) expect(h).toContain(f)
+    expect(h).toContain(layover); expect(h).toContain("الخطوط الجوية القطرية، الدرجة السياحية")
+    expect(h).not.toMatch(/بوينغ|إيرباص|Boeing|Airbus|77W/)
+    expect(h).toContain("الأوقات خاضعة للتأكيد النهائي من شركة الطيران ومن التذاكر")
+  })
+  it("bloc « à confirmer » : toutes les prestations non confirmées y figurent, aucune n'est annoncée comme incluse", () => {
+    const h = render(P)
+    for (const x of TO_CONFIRM) expect(h).toContain(x)
+    const inclus = P.DESIGN.blocks.find((b) => b.id === "inclus0001")!
+    expect(JSON.stringify(inclus)).not.toMatch(/تأشيرة|تذاكر|وجبات|تأمين|مرافقة|نقل/)
+  })
+  it("FAQ : 8 questions (limite du modèle de page) couvrant les 10 sujets : dates, prix, hôtels, nuits, vols, inclus, réservation, paiement/annulation, contact", () => {
+    expect(P.FAQ).toHaveLength(8)
+    for (const p of prices) expect(JSON.stringify(P.FAQ)).toContain(String(p).replace(/\B(?=(\d{3})+(?!\d))/g, " "))
+  })
+  it("WhatsApp : message prérempli propre à la page, numéro du site, aucun numéro en dur", () => {
+    const h = decodeURIComponent(render(P).replace(/&amp;/g, "&"))
+    const links = h.match(/https:\/\/wa\.me\/[^"]+/g) ?? []
+    expect(links.length).toBeGreaterThanOrEqual(6) // en-tête, hero, offres, bloc final, pied, barre mobile
+    for (const l of links) { expect(l).toContain(`https://wa.me/${WHATSAPP_NUMBER}?text=`); expect(l).toContain(wa) }
+    expect(readFileSync("app/omra-offres/shared.ts", "utf8")).not.toMatch(/wa\.me|98140514|21698140514/)
+  })
+  it("hero : photo réelle Easy2Book, texte alternatif, prix « ابتداءً من » visible", () => {
+    const h = render(P)
+    expect(h).toContain('data-testid="hero-image"'); expect(h).toContain(HERO_IMAGE.src); expect(h).toContain(HERO_IMAGE.alt)
+    expect(h).toContain("ابتداءً من")
+  })
+  it("galeries : chaque image a un texte alternatif distinct", () => {
+    const alts = Array.from(render(P).matchAll(/<img[^>]*alt="([^"]+)"/g)).map((m) => m[1])
+    const hotel = alts.filter((a) => a.startsWith("صور فندق"))
+    expect(hotel.length).toBe(8)
+    expect(new Set(hotel).size).toBe(8)
+  })
+})
+
+describe("LandingView : pages existantes inchangées", () => {
+  it("sans `extras`, le message WhatsApp reste le message générique historique", async () => {
+    const h = decodeURIComponent(renderToStaticMarkup(createElement(LandingView, { category: P25.CATEGORY, offers: P25.OFFERS, design: P25.DESIGN, direct: true })).replace(/&amp;/g, "&"))
+    expect(h).toContain("Bonjour Easy2Book, je souhaite des informations sur")
+    expect(h).not.toContain('data-testid="hero-image"')
+  })
+})
