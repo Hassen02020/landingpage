@@ -87,6 +87,11 @@ Application Meta **MarketingEasy** (ID `1103466232321935`, portefeuille « Easy2
 
 **Écarts connus :** expéditeurs WhatsApp à nom d'utilisateur sans numéro visible (pas de lead possible) ; programmation automatique des pages limitée à un passage par jour (offre Vercel Hobby).
 
+## Page « عمرة العشر الأواخر » — /omra-10-derniers-jours (08/12/2026) — PR PRÉPARÉE
+Page codée (aucune lecture ni écriture en base), même rendu que `/p/omra-ramadan-complet` (en-tête split, services, fiche et photos de l'hôtel Maysan Al Iltizam, offres, conditions, FAQ), sans toucher la page existante. Données **fournies par le propriétaire uniquement** : 20 Ramadan → 5 Chawwal (27/02 → 15/03/2027), Maysan Al Iltizam (La Mecque), Manazil Al Rahma (Médine), prix par personne 6 700 / 7 200 / 8 000 (quadruple / triple / double).
+**Contact direct** (décision du propriétaire) : nouvelle prop facultative `direct` de `LandingView` (défaut `false`, aucune autre page ne change) : tous les boutons « احجز مكانك الآن » / « احجز هذا العرض » ouvrent WhatsApp (même lien et même suivi « Contact » : un clic n'est ni une conversation ni une vente) ; **masqués** sur cette page : formulaire de réservation et bloc d'avis des visiteurs.
+**À confirmer par le propriétaire** : devise TND (hypothèse, non précisée dans l'offre) ; 16 nuits (calcul d'après les dates) ; lien Messenger (aucun dans le dépôt, non ajouté) ; vols, visa, transports, paiement, annulation (affichés « يؤكدها المستشار »). Tests : `tests/omra-10-derniers-jours.test.ts` (prouvé par tests) ; rendu vérifié en local (build + captures), **non vérifié en production** (fusion = GO distinct).
+
 ## Pages Omra par départ (14/11/2026)
 Trois modèles du Créateur — « Omra — Groupe 1 », « Omra — Groupe 2 », « Omra — Chawwal » — reprennent le principe de la page « Omra Ramadan complet » (services, offre, conditions, FAQ, formulaire, WhatsApp) avec **uniquement les données de /omra** (date, durée, prix, hôtel, prestations) : adresses `/p/omra-foj-1`, `/p/omra-foj-2`, `/p/omra-chawwal`. Pas de vidéo, pas de témoignage, pas d'échéance inventés. Ils s'utilisent depuis **Admin → Créateur → Nouvelle page** (brouillon, publication par l'équipe). Test : `tests/omra-group-presets.test.ts`.
 
