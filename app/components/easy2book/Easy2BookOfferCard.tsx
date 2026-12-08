@@ -6,7 +6,7 @@ export interface OfferCardLabels { reserve: string; ask: string; full: string }
  * Carte d'offre complète (destination, date, durée, prestations, prix, places, boutons). Tous les textes et les actions viennent de la page :
  * le composant ne calcule aucun prix et ne suit rien.
  */
-export function Easy2BookOfferCard({ name, tag, imageUrl, details, features, priceBefore, price, unit, urgency, soldOut, labels, onReserve, askHref, onAsk, chipClass, priceClass, buttonClass, softClass }: {
+export function Easy2BookOfferCard({ name, tag, imageUrl, details, features, priceBefore, price, unit, urgency, soldOut, labels, onReserve, reserveHref, onReserveLink, askHref, onAsk, chipClass, priceClass, buttonClass, softClass }: {
   name: string
   tag?: string | null
   imageUrl?: string | null
@@ -19,6 +19,9 @@ export function Easy2BookOfferCard({ name, tag, imageUrl, details, features, pri
   soldOut: boolean
   labels: OfferCardLabels
   onReserve: () => void
+  /** contact direct (sans formulaire) : « Réserver » ouvre ce lien (WhatsApp) et le lien « question » en double est retiré */
+  reserveHref?: string
+  onReserveLink?: (e: MouseEvent<HTMLAnchorElement>) => void
   askHref: string
   onAsk?: (e: MouseEvent<HTMLAnchorElement>) => void
   chipClass: string
@@ -44,9 +47,11 @@ export function Easy2BookOfferCard({ name, tag, imageUrl, details, features, pri
           {soldOut ? (
             <div className="mt-3 text-center bg-gray-200 text-gray-600 font-black py-3 rounded-2xl">{labels.full}</div>
           ) : (
-            <button type="button" onClick={onReserve} className={`mt-3 w-full text-white font-black py-3 rounded-2xl ${buttonClass}`}>{labels.reserve}</button>
+            reserveHref
+              ? <a href={reserveHref} target="_blank" rel="noopener noreferrer" onClick={onReserveLink} className={`mt-3 block w-full text-center text-white font-black py-3 rounded-2xl ${buttonClass}`}>{labels.reserve}</a>
+              : <button type="button" onClick={onReserve} className={`mt-3 w-full text-white font-black py-3 rounded-2xl ${buttonClass}`}>{labels.reserve}</button>
           )}
-          <a href={askHref} target="_blank" rel="noopener noreferrer" onClick={onAsk} className={`mt-2 block text-center text-sm font-bold py-1 ${softClass}`}>💬 {labels.ask}</a>
+          {!reserveHref && <a href={askHref} target="_blank" rel="noopener noreferrer" onClick={onAsk} className={`mt-2 block text-center text-sm font-bold py-1 ${softClass}`}>💬 {labels.ask}</a>}
         </div>
       </div>
     </article>
