@@ -84,12 +84,19 @@ export const DESIGN: PageDesign = (() => {
       images: ["/hotel/maysan-facade.jpg"],
     }),
     block("hot0002", "gallery", "صور فندق ميسان الملتزم", { images: ["/hotel/maysan-restaurant.jpg", "/hotel/maysan-restaurant-entree.jpg", "/hotel/maysan-lavabo.jpg", "/hotel/maysan-douche.jpg"] }),
+    block("hot0003", "image_text", "فندق منازل الرحمة — المدينة المنورة", {
+      text: "فندق اقتصادي في المدينة المنورة، يقع في منطقة المناخة على طريق السلام، على بُعد نحو 3 إلى 12 دقيقة سيرًا على الأقدام من المسجد النبوي.\nالموقع: 2365 طريق السلام، المناخة، المدينة المنورة 42311، قريب من الأسواق والمطاعم والخدمات.",
+      images: ["/hotel/manazil-facade.webp"],
+    }),
+    block("hot0004", "gallery", "صور فندق منازل الرحمة", { images: ["/hotel/manazil-hall.webp", "/hotel/manazil-couloir.webp", "/hotel/manazil-chambre-1.webp", "/hotel/manazil-chambre-2.webp"] }),
   ]
   d.sections = [
     { key: "intro", visible: true },
     { key: "services", visible: true },
     { key: "block:hot0001", visible: true },
     { key: "block:hot0002", visible: true },
+    { key: "block:hot0003", visible: true },
+    { key: "block:hot0004", visible: true },
     { key: "offers", visible: true },
     { key: "conditions", visible: true },
     { key: "faq", visible: true },
