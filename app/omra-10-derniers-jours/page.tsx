@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { SITE_URL } from "@/lib/config"
 import { LandingView } from "@/app/p/[slug]/LandingView"
-import { CATEGORY, DESIGN, OFFERS, SLUG } from "./content"
+import { HERO_IMAGE } from "@/app/omra-offres/shared"
+import { CATEGORY, DESIGN, EXTRAS, OFFERS, SLUG } from "./content"
 
 // « عمرة العشر الأواخر » : même rendu que les pages Omra du Créateur (/p/omra-ramadan-complet), contenu fixe dans le code (aucune lecture ni écriture en base).
 // Contact DIRECT : aucun formulaire ni bloc d'avis ; chaque bouton de réservation ouvre WhatsApp (suivi « Contact » existant, un clic n'est pas une vente).
@@ -22,5 +23,5 @@ export const metadata: Metadata = {
 }
 
 export default function OmraDixDerniersJoursPage() {
-  return <LandingView category={CATEGORY} offers={OFFERS} design={DESIGN} direct />
+  return <LandingView category={CATEGORY} offers={OFFERS} design={DESIGN} direct extras={{ ...EXTRAS, heroImage: HERO_IMAGE }} />
 }
