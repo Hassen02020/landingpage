@@ -53,7 +53,14 @@ const N = {
  * (même lien et même suivi « Contact » que les autres boutons WhatsApp : un clic n'est ni une conversation ni une vente), et le formulaire
  * de réservation ainsi que le bloc d'avis des visiteurs ne sont pas affichés. Par défaut `false` : aucune page existante ne change.
  */
-export function LandingView({ category, offers, preview = false, design = null, direct = false }: { category: Category; offers: PublicOffer[]; preview?: boolean; design?: PageDesign | null; direct?: boolean }) {
+/**
+ * Options facultatives des pages codées (défauts = comportement historique, aucune page existante ne change) :
+ * `waMessage` message WhatsApp prérempli propre à la page (sinon message générique) ; `reserveLabel` texte des boutons de carte d'offre ; `servicesTitle` titre de la section des cartes ;
+ * `heroImage` photo de l'en-tête « split » quand il n'y a pas de vidéo.
+ */
+export interface LandingExtras { waMessage?: string; reserveLabel?: string; servicesTitle?: string; heroImage?: { src: string; alt: string } }
+
+export function LandingView({ category, offers, preview = false, design = null, direct = false, extras = {} }: { category: Category; offers: PublicOffer[]; preview?: boolean; design?: PageDesign | null; direct?: boolean; extras?: LandingExtras }) {
   const lang = category.lang
   const t = T[lang]
   const dir = lang === "ar" ? "rtl" : "ltr"
@@ -85,8 +92,11 @@ export function LandingView({ category, offers, preview = false, design = null, 
     if (!preview) trackEvent("ViewContent", { product: category.product, niche: category.slug, content_name: label(o), content_ids: o.id, value: Number(o.price), currency: "TND" })
     document.getElementById("reservation")?.scrollIntoView({ behavior: "smooth" })
   }
-  const wa = (o?: PublicOffer) =>
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText(o ? `Bonjour Easy2Book, je suis intéressé(e) par : ${label(o)} (${o.price} TND).` : `Bonjour Easy2Book, je souhaite des informations sur : ${category.name}.`))}`
+  const waBody = (o?: PublicOffer) =>
+    extras.waMessage
+      ? (o ? `${extras.waMessage}\n${label(o)} (${o.price} TND)` : extras.waMessage)
+      : o ? `Bonjour Easy2Book, je suis intéressé(e) par : ${label(o)} (${o.price} TND).` : `Bonjour Easy2Book, je souhaite des informations sur : ${category.name}.`
+  const wa = (o?: PublicOffer) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText(waBody(o)))}`
   const onWa = (extra: Record<string, unknown>) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (preview) { e.preventDefault(); return }
     handleWhatsAppClick(e, { product: category.product, niche: category.slug, ...extra } as Parameters<typeof handleWhatsAppClick>[1])
@@ -113,9 +123,9 @@ export function LandingView({ category, offers, preview = false, design = null, 
         return wrap(<>{title(b.title)}<ol className="space-y-3">{b.items.map((x, i) => (
           <li key={x.title + i} className="bg-white rounded-2xl border border-gray-100 p-5 flex gap-4"><span className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-black text-white ${st.button.split(" ")[0]}`} dir="ltr">{i + 1}</span><div><h3 className="font-black">{x.title}</h3>{x.text && <p className="mt-1 text-sm text-gray-600 whitespace-pre-line">{x.text}</p>}</div></li>))}</ol></>, true)
       case "gallery":
-        return wrap(<>{title(b.title)}<div className="grid grid-cols-2 md:grid-cols-3 gap-3">{b.images.map((src) => (
+        return wrap(<>{title(b.title)}<div className="grid grid-cols-2 md:grid-cols-3 gap-3">{b.images.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={src} src={src} alt={b.title} className="w-full h-40 sm:h-52 object-cover rounded-2xl" loading="lazy" />))}</div></>)
+          <img key={src} src={src} alt={`${b.title} — ${i + 1}`} className="w-full h-40 sm:h-52 object-cover rounded-2xl" loading="lazy" />))}</div></>)
       case "image_text":
         return wrap(<div className="grid gap-5 md:grid-cols-2 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -178,7 +188,7 @@ export function LandingView({ category, offers, preview = false, design = null, 
                     unit={split ? <span className="text-sm font-bold text-gray-600"> {t.perPerson}</span> : null}
                     urgency={n !== null && n > 0 && n <= 10 ? t.left(n) : null}
                     soldOut={n === 0}
-                    labels={{ reserve: t.reserve, ask: t.ask, full: t.full }}
+                    labels={{ reserve: extras.reserveLabel ?? t.reserve, ask: t.ask, full: t.full }}
                     onReserve={() => choose(o)}
                     reserveHref={direct ? wa(o) : undefined}
                     onReserveLink={direct ? onWa({ location: `offer-${category.slug}`, offer: label(o), value: Number(o.price) }) : undefined}
@@ -229,7 +239,7 @@ export function LandingView({ category, offers, preview = false, design = null, 
         ) : null
       case "services":
         return design && design.services.length > 0 ? (
-          <Easy2BookTrustSection key={key} title={t.servicesTitle} ariaLabel={t.servicesTitle} items={design.services} variant={split ? "icons" : "numbers"} accentClass={st.priceText} family={family} heading={title} />
+          <Easy2BookTrustSection key={key} title={extras.servicesTitle ?? t.servicesTitle} ariaLabel={extras.servicesTitle ?? t.servicesTitle} items={design.services} variant={split ? "icons" : "numbers"} accentClass={st.priceText} family={family} heading={title} />
         ) : null
       case "conditions":
         return design && design.conditions.length > 0 ? (
@@ -335,6 +345,11 @@ export function LandingView({ category, offers, preview = false, design = null, 
               <video controls playsInline preload="none" poster={heroVideo.images[0]} className="w-full aspect-[9/16] rounded-3xl bg-black object-cover shadow-2xl" aria-label={heroVideo.title} data-testid="block-video">
                 <source src={heroVideo.video} type={heroVideo.video.endsWith(".webm") ? "video/webm" : "video/mp4"} />
               </video>
+            </figure>
+          ) : extras.heroImage ? (
+            <figure className="w-full" data-testid="hero-image">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={extras.heroImage.src} alt={extras.heroImage.alt} className="w-full aspect-[4/3] sm:aspect-[5/4] rounded-3xl object-cover object-center shadow-2xl" fetchPriority="high" />
             </figure>
           ) : null}
         />
