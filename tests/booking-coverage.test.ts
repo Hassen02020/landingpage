@@ -19,7 +19,12 @@ vi.mock("@/lib/server/db", () => {
   }
 })
 vi.mock("@/lib/server/crm", () => ({ logActivity: vi.fn() }))
-vi.mock("@/lib/server/lead-scope", () => ({ selectLeadsExcludingDuplicates: vi.fn(async () => leads) }))
+// « test » : dossier marqué is_test. Le filtre central des analyses (selectRealLeads) le retire ; le filtre « doublons seulement » le laisserait passer.
+const testLead = { id: "t1", offer_id: "o1" }
+vi.mock("@/lib/server/lead-scope", () => ({
+  selectLeadsExcludingDuplicates: vi.fn(async () => [...leads, testLead]),
+  selectRealLeads: vi.fn(async () => leads),
+}))
 
 import { confirmationCoverage } from "@/lib/server/booking-confirmations"
 
@@ -27,5 +32,13 @@ describe("couverture de la confirmation (étape 5)", () => {
   it("compte confirmées / renseignées / réservées ; offre sans conditions définies ou sans offre : jamais confirmée", async () => {
     const c = await confirmationCoverage({ from: "2026-11-01", to: "2026-11-30" } as any)
     expect(c).toEqual({ migrationApplied: true, booked: 4, entered: 3, confirmed: 1 })
+  })
+
+  it("un dossier de test n'entre jamais dans la couverture (analyse : dossiers réels seulement)", async () => {
+    const { selectRealLeads, selectLeadsExcludingDuplicates } = await import("@/lib/server/lead-scope")
+    const c = await confirmationCoverage({ from: "2026-11-01", to: "2026-11-30" } as any)
+    expect(selectRealLeads).toHaveBeenCalled()
+    expect(selectLeadsExcludingDuplicates).not.toHaveBeenCalled()
+    expect(c.booked).toBe(4) // et non 5 avec le dossier de test
   })
 })
