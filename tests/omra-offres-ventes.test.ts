@@ -9,6 +9,7 @@ import { WHATSAPP_NUMBER } from "@/lib/config"
 import * as P10 from "@/app/omra-10-derniers-jours/content"
 import * as P25 from "@/app/omra-ramadan-25-jours/content"
 import { HERO_IMAGE, TO_CONFIRM } from "@/app/omra-offres/shared"
+import { REVIEW_PAGE_KEYS } from "@/lib/review-pages"
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => undefined }) }))
 let LandingView: typeof import("@/app/p/[slug]/LandingView").LandingView
@@ -102,5 +103,36 @@ describe("LandingView : pages existantes inchangées", () => {
     const h = decodeURIComponent(renderToStaticMarkup(createElement(LandingView, { category: P25.CATEGORY, offers: P25.OFFERS, design: P25.DESIGN, direct: true })).replace(/&amp;/g, "&"))
     expect(h).toContain("Bonjour Easy2Book, je souhaite des informations sur")
     expect(h).not.toContain('data-testid="hero-image"')
+  })
+})
+
+describe.each([
+  { dir: "omra-10-derniers-jours", P: P10 },
+  { dir: "omra-ramadan-25-jours", P: P25 },
+])("contrat de page ($dir) : contact direct, hors moteurs, sans lecture en base", ({ dir, P }) => {
+  const page = readFileSync(`app/${dir}/page.tsx`, "utf8")
+  it("page en code : LandingView en contact direct, noindex, aucune lecture ni écriture en base", () => {
+    expect(page).toMatch(/<LandingView[^>]*\sdirect\b/)
+    expect(page).toContain("index: false")
+    expect(page).not.toMatch(/withPublicOrg|lookupPublicCategory|publicCategory/)
+    expect(page).toContain(`${"$"}{SITE_URL}/${"$"}{SLUG}`) // canonique
+  })
+  it("pas de formulaire ni d'avis en contact direct ; boutons de réservation = WhatsApp (data-direct), nouvel onglet", () => {
+    expect(visibleSections(P.DESIGN)).not.toContain("form")
+    expect(REVIEW_PAGE_KEYS).not.toContain(P.CATEGORY.slug)
+    const h = render(P)
+    expect(h).not.toContain('id="reservation"'); expect(h).not.toContain('href="#reservation"')
+    expect(h).not.toContain("شاركنا رأيك"); expect(h).not.toContain("أرسل وواصل على واتساب")
+    const direct = h.match(/<a [^>]*data-direct="whatsapp"[^>]*>/g) ?? []
+    expect(direct.length).toBeGreaterThanOrEqual(3)
+    for (const a of direct) { expect(a).toContain(`https://wa.me/${WHATSAPP_NUMBER}`); expect(a).toContain('target="_blank"') }
+  })
+  it("sans `direct`, LandingView garde le formulaire et l'ancre #reservation (autres pages inchangées)", () => {
+    const h = renderToStaticMarkup(createElement(LandingView, { category: P.CATEGORY, offers: P.OFFERS, design: { ...P.DESIGN, sections: [...P.DESIGN.sections, { key: "form", visible: true }] } }))
+    expect(h).toContain('href="#reservation"'); expect(h).not.toContain('data-direct="whatsapp"')
+  })
+  it("l'information de séjour à La Mecque de la PR #109 est conservée (étape du programme et FAQ)", () => {
+    const h = render(P)
+    expect(h).toContain(dir === "omra-10-derniers-jours" ? "من 20 رمضان إلى العيد" : "من 10 رمضان إلى العيد")
   })
 })
