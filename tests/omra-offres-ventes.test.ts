@@ -31,11 +31,11 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
     for (const o of P.OFFERS) { expect(o.departure_date).toBe(date); expect(o.price_before).toBeNull(); expect(o.seats_total).toBeNull() }
     expect(P.DESIGN.deadline).toBe("")
     expect(P.DESIGN.testimonials).toEqual([])
-    expect(text(P)).not.toMatch(/تخفيض|محدود|طيران مباشر|رحلة مباشرة|\d+\s*%|بقي \d/)
+    expect(text(P)).not.toMatch(/تخفيض|محدود|طيران مباشر|رحلة مباشرة|(?<!\d)(?!50\s*%)\d+\s*%|بقي \d/)
     // Page CODÉE (jamais enregistrée par le Créateur) : le seul plafond dépassé est celui des 12 blocs du Créateur ; toutes les autres règles (longueurs, chemins, couleurs) restent vérifiées.
     const { blocks: _cap, ...others } = sanitizeDesign(P.DESIGN, "omra").errors as Record<string, string>
     expect(others).toEqual({})
-    expect(P.DESIGN.blocks.length).toBeLessThanOrEqual(14)
+    expect(P.DESIGN.blocks.length).toBeLessThanOrEqual(15)
     // chaque bloc est quand même validé individuellement (par lots de 12 maximum, avec les sections correspondantes)
     for (let i = 0; i < P.DESIGN.blocks.length; i += 12) {
       const chunk = P.DESIGN.blocks.slice(i, i + 12)
@@ -53,7 +53,7 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
   })
   it("parcours de vente : points forts → programme → hôtels → prix → vol → inclus / à confirmer → réassurance → FAQ → CTA", () => {
     const keys = visibleSections(P.DESIGN)
-    const order = ["services", "block:etapes0001", "block:dates0001", "block:mecque0001", "block:medine0001", "block:cta0002", "offers", "block:vol0001", "block:vol0003", "block:inclus0001", "block:confirm0001", "block:rassur0001", "faq", "block:cta0001"]
+    const order = ["services", "block:etapes0001", "block:dates0001", "block:mecque0001", "block:medine0001", "block:cta0002", "offers", "block:vol0001", "block:vol0003", "block:inclus0001", "block:pay0001", "block:confirm0001", "block:rassur0001", "faq", "block:cta0001"]
     const idx = order.map((k) => keys.indexOf(k as (typeof keys)[number]))
     expect(idx.every((i) => i >= 0)).toBe(true)
     expect([...idx].sort((a, b) => a - b)).toEqual(idx)
@@ -66,18 +66,20 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
     expect(h).not.toMatch(/بوينغ|إيرباص|Boeing|Airbus|77W/)
     expect(h).toContain("الأوقات خاضعة للتأكيد النهائي من شركة الطيران ومن التذاكر")
   })
-  it("bloc « à confirmer » : toutes les prestations non confirmées y figurent, aucune n'est annoncée comme incluse", () => {
+  it("infos confirmées par le propriétaire : inclus, repas non inclus, paiement ; reste à confirmer listé ; annulation non publiée", () => {
     const h = render(P)
+    for (const w of ["تذاكر الطيران", "تأشيرة العمرة", "التأمين على السفر", "مرافق للرجال ومرافقة للنساء", "غير مشمول: الوجبات", "31 ديسمبر 2026", "1 جانفي 2027", "50%", "معلقة خلال رمضان"]) expect(h).toContain(w)
     for (const x of TO_CONFIRM) expect(h).toContain(x)
-    const inclus = P.DESIGN.blocks.find((b) => b.id === "inclus0001")!
-    expect(JSON.stringify(inclus)).not.toMatch(/تأشيرة|تذاكر|وجبات|تأمين|مرافقة|نقل/)
+    // la politique « aucun remboursement » n'est PAS publiée tant que la vérification juridique n'est pas faite
+    expect(h).not.toMatch(/لا يمكن استرجاع|استرجاع 100|غير قابل للاسترجاع/)
+    expect(h).not.toMatch(/يؤكد[^<]{0,40}(شمول|التأشيرة|الوجبات)/)
   })
   it("FAQ : 8 questions (limite du modèle de page) couvrant les 10 sujets : dates, prix, hôtels, nuits, vols, inclus, réservation, paiement/annulation, contact", () => {
     expect(P.FAQ).toHaveLength(8)
     for (const p of prices) expect(JSON.stringify(P.FAQ)).toContain(String(p).replace(/\B(?=(\d{3})+(?!\d))/g, " "))
   })
   it("WhatsApp : message prérempli propre à la page, numéro du site, aucun numéro en dur", () => {
-    const h = decodeURIComponent(render(P).replace(/&amp;/g, "&"))
+    const h = safeDecode(render(P).replace(/&amp;/g, "&"))
     const links = h.match(/https:\/\/wa\.me\/[^"]+/g) ?? []
     expect(links.length).toBeGreaterThanOrEqual(8) // en-tête, hero (2), cartes (3), CTA du milieu, CTA final, pied, barre mobile
     for (const l of links) { expect(l).toContain(`https://wa.me/${WHATSAPP_NUMBER}?text=`); expect(l).toContain(wa); expect(l).toContain("الفترة:") }
@@ -98,9 +100,11 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
   })
 })
 
+const safeDecode = (s: string) => s.replace(/(%[0-9A-Fa-f]{2})+/g, (m) => { try { return decodeURIComponent(m) } catch { return m } })
+
 describe("LandingView : pages existantes inchangées", () => {
   it("sans `extras`, le message WhatsApp reste le message générique historique", async () => {
-    const h = decodeURIComponent(renderToStaticMarkup(createElement(LandingView, { category: P25.CATEGORY, offers: P25.OFFERS, design: P25.DESIGN, direct: true })).replace(/&amp;/g, "&"))
+    const h = safeDecode(renderToStaticMarkup(createElement(LandingView, { category: P25.CATEGORY, offers: P25.OFFERS, design: P25.DESIGN, direct: true })).replace(/&amp;/g, "&"))
     expect(h).toContain("Bonjour Easy2Book, je souhaite des informations sur")
     expect(h).not.toContain('data-testid="hero-image"')
   })
