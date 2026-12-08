@@ -5,7 +5,7 @@ import { DbError, insertOne, select, update } from "@/lib/server/db"
 import { isMissingTable } from "@/lib/server/ad-spend"
 import { logActivity, type Actor, type LeadRow } from "@/lib/server/crm"
 import { bookingConfirmationState, validateConfirmationForm, validatePaymentTerms, type BookingConfirmationState, type ConfirmationForm, type DepositKind } from "@/lib/booking-confirmation"
-import { selectLeadsExcludingDuplicates } from "@/lib/server/lead-scope"
+import { selectLeadsExcludingDuplicates, selectRealLeads } from "@/lib/server/lead-scope"
 import { isBooking } from "@/lib/status"
 import { periodFilter, type Period } from "@/lib/server/stats"
 
@@ -127,7 +127,8 @@ export interface ConfirmationCoverage {
 
 /** Étape 5 : couverture de la confirmation sur la période. « Non renseigné » n'est jamais compté comme confirmé ni comme refusé. */
 export async function confirmationCoverage(period: Period): Promise<ConfirmationCoverage> {
-  const leads = await selectLeadsExcludingDuplicates<{ id: string; offer_id: string | null }>(`select=id,offer_id&status=in.(reserve,gagne)&${periodFilter("created_at", period)}&limit=5000`)
+  // Indicateur d'ANALYSE (page de rentabilité) : dossiers réels uniquement. Un dossier marqué « test » et un doublon confirmé n'y comptent jamais.
+  const leads = await selectRealLeads<{ id: string; offer_id: string | null }>(`select=id,offer_id&status=in.(reserve,gagne)&${periodFilter("created_at", period)}&limit=5000`)
   const { migrationApplied, states } = await confirmationStates(leads)
   let entered = 0
   let confirmed = 0
