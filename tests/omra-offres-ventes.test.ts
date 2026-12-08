@@ -43,15 +43,16 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
       expect(sanitizeDesign(part, "omra").errors).toEqual({})
     }
   })
-  it("le nombre de nuits « total » n'est plus affiché sur les cartes (≠ nuits réelles à La Mecque / Médine)", () => {
-    for (const o of P.OFFERS) expect(o.nights).toBeNull()
-    expect(render(P)).not.toMatch(/16 ليلة|25 ليلة"/)
+  it("aucun nombre de nuits déduit : les cartes et la page signalent les nuits et les dates d'hôtel comme NON CONFIRMÉS", () => {
+    for (const o of P.OFFERS) { expect(o.nights).toBeNull(); expect(JSON.stringify(o.features)).toContain("عدد الليالي: غير مؤكد بعد") }
     const h = render(P)
-    expect(h).toContain("عدد الليالي في مكة وفي المدينة يؤكده المستشار") // répartition : à confirmer
+    expect(h).not.toMatch(/16 ليلة|25 ليلة|15 ليلة|ليلة تقريباً/)
+    expect(h).toContain("غير مؤكد بعد (يؤكدها المستشار قبل الحجز)")
+    for (const x of ["تاريخ الدخول إلى فندق مكة", "تاريخ الخروج منه", "تاريخ الدخول إلى فندق المدينة", "عدد الليالي في كل فندق"]) expect(h).toContain(x)
   })
   it("parcours de vente : points forts → programme → hôtels → prix → vol → inclus / à confirmer → réassurance → FAQ → CTA", () => {
     const keys = visibleSections(P.DESIGN)
-    const order = ["services", "block:etapes0001", "block:mecque0001", "block:medine0001", "offers", "block:vol0001", "block:vol0003", "block:inclus0001", "block:confirm0001", "block:rassur0001", "faq", "block:cta0001"]
+    const order = ["services", "block:etapes0001", "block:dates0001", "block:mecque0001", "block:medine0001", "block:cta0002", "offers", "block:vol0001", "block:vol0003", "block:inclus0001", "block:confirm0001", "block:rassur0001", "faq", "block:cta0001"]
     const idx = order.map((k) => keys.indexOf(k as (typeof keys)[number]))
     expect(idx.every((i) => i >= 0)).toBe(true)
     expect([...idx].sort((a, b) => a - b)).toEqual(idx)
@@ -77,8 +78,10 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
   it("WhatsApp : message prérempli propre à la page, numéro du site, aucun numéro en dur", () => {
     const h = decodeURIComponent(render(P).replace(/&amp;/g, "&"))
     const links = h.match(/https:\/\/wa\.me\/[^"]+/g) ?? []
-    expect(links.length).toBeGreaterThanOrEqual(6) // en-tête, hero, offres, bloc final, pied, barre mobile
-    for (const l of links) { expect(l).toContain(`https://wa.me/${WHATSAPP_NUMBER}?text=`); expect(l).toContain(wa) }
+    expect(links.length).toBeGreaterThanOrEqual(8) // en-tête, hero (2), cartes (3), CTA du milieu, CTA final, pied, barre mobile
+    for (const l of links) { expect(l).toContain(`https://wa.me/${WHATSAPP_NUMBER}?text=`); expect(l).toContain(wa); expect(l).toContain("الفترة:") }
+    // chaque carte : le type de chambre et le prix dans le message
+    for (const room of ["غرفة رباعية", "غرفة ثلاثية", "غرفة ثنائية"]) expect(links.some((l) => l.includes(`نوع الغرفة: ${room}`))).toBe(true)
     expect(readFileSync("app/omra-offres/shared.ts", "utf8")).not.toMatch(/wa\.me|98140514|21698140514/)
   })
   it("hero : photo réelle Easy2Book, texte alternatif, prix « ابتداءً من » visible", () => {

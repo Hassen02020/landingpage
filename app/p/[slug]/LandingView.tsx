@@ -55,10 +55,10 @@ const N = {
  */
 /**
  * Options facultatives des pages codées (défauts = comportement historique, aucune page existante ne change) :
- * `waMessage` message WhatsApp prérempli propre à la page (sinon message générique) ; `reserveLabel` texte des boutons de carte d'offre ; `servicesTitle` titre de la section des cartes ;
+ * `waMessage` + `waPeriod` message WhatsApp prérempli propre à la page, avec la période (et le type de chambre pour une carte d'offre) ; `reserveLabel` texte des boutons de carte d'offre ; `servicesTitle` titre de la section des cartes ;
  * `heroImage` photo de l'en-tête « split » quand il n'y a pas de vidéo.
  */
-export interface LandingExtras { waMessage?: string; reserveLabel?: string; servicesTitle?: string; heroImage?: { src: string; alt: string } }
+export interface LandingExtras { waMessage?: string; waPeriod?: string; reserveLabel?: string; servicesTitle?: string; heroImage?: { src: string; alt: string } }
 
 export function LandingView({ category, offers, preview = false, design = null, direct = false, extras = {} }: { category: Category; offers: PublicOffer[]; preview?: boolean; design?: PageDesign | null; direct?: boolean; extras?: LandingExtras }) {
   const lang = category.lang
@@ -94,7 +94,7 @@ export function LandingView({ category, offers, preview = false, design = null, 
   }
   const waBody = (o?: PublicOffer) =>
     extras.waMessage
-      ? (o ? `${extras.waMessage}\n${label(o)} (${o.price} TND)` : extras.waMessage)
+      ? `${extras.waMessage}${extras.waPeriod ? `\nالفترة: ${extras.waPeriod}` : ""}${o ? `\nنوع الغرفة: ${label(o)} — ${o.price} TND للشخص` : ""}`
       : o ? `Bonjour Easy2Book, je suis intéressé(e) par : ${label(o)} (${o.price} TND).` : `Bonjour Easy2Book, je souhaite des informations sur : ${category.name}.`
   const wa = (o?: PublicOffer) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText(waBody(o)))}`
   const onWa = (extra: Record<string, unknown>) => (e: React.MouseEvent<HTMLAnchorElement>) => {

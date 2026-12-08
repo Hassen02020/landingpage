@@ -2,12 +2,12 @@
 // 10 Ramadan → 5 Chawwal 1448 ; Maysan Al Moltazem à La Mecque ; Manazil Al Rahma à Médine ; prix par personne : quadruple 5900, triple 6200,
 // double 6500 ; programme aérien Qatar Airways ; séjour à La Mecque du 10 Ramadan à l'Aïd). Parcours de vente et blocs communs : app/omra-offres/shared.ts.
 //
-// Les « 25 jours » sont expliqués : d'après le programme aérien, arrivée à Djeddah le 18/02 et départ de Médine le 15/03 (≈ 25 nuits en Arabie
-// saoudite). Répartition des nuits La Mecque / Médine : à confirmer (le jour de l'Aïd dépend de l'observation du croissant).
+// Les « 25 jours » : dates confirmées par le programme aérien (départ de Tunis 17/02, arrivée à Djeddah 18/02, départ de Médine 15/03) ; dates d'entrée / sortie
+// des hôtels et nuits par hôtel NON CONFIRMÉES (le jour de l'Aïd dépend de l'observation du croissant). Aucun nombre de nuits n'est déduit.
 // HYPOTHÈSE à confirmer : devise = TND, comme les autres pages Omra du site.
 import { type PageDesign } from "@/lib/page-builder/design"
 import type { Category, PublicOffer } from "@/lib/server/catalog"
-import { categoryOf, designOf, faqFor, offersOf, type OfferPageConfig } from "@/app/omra-offres/shared"
+import { PHONE_LTR, categoryOf, designOf, faqFor, offersOf, type OfferPageConfig } from "@/app/omra-offres/shared"
 
 export const SLUG = "omra-ramadan-25-jours"
 export const START = "2027-02-17"
@@ -21,7 +21,7 @@ export const CONFIG: OfferPageConfig = {
   slug: SLUG,
   name: "عمرة 25 يوم",
   headline: "عمرة 25 يوم: رمضان وبداية شوال بين مكة المكرمة والمدينة المنورة",
-  description: "من 10 رمضان إلى 5 شوال 1448 هـ (17 فيفري – 15 مارس 2027): إقامة ممتدة بمكة المكرمة في فندق ميسان الملتزم، ثم بالمدينة المنورة في فندق منازل الرحمة. السعر للشخص حسب نوع الغرفة.",
+  description: "من 10 رمضان إلى 5 شوال 1448 هـ (17 فيفري – 15 مارس 2027): مكة المكرمة في فندق ميسان الملتزم، ثم المدينة المنورة في فندق منازل الرحمة. السعر للشخص حسب نوع الغرفة. اطلب السعر والتوفر على واتساب أو الهاتف: " + PHONE_LTR + ".",
   seoTitle: "عمرة 25 يوم في رمضان وبداية شوال 2027 — من 5 900 د.ت | Easy2Book 🕋",
   seoDescription: "عمرة 25 يوم من 10 رمضان إلى 5 شوال (17 فيفري – 15 مارس 2027): فندق ميسان الملتزم بمكة، فندق منازل الرحمة بالمدينة، برنامج الطيران بالتفصيل. ابتداءً من 5 900 د.ت للشخص. واتساب 98 140 514.",
   departure: START,
@@ -30,6 +30,7 @@ export const CONFIG: OfferPageConfig = {
   makkahStay: "الإقامة بمكة المكرمة: من 10 رمضان إلى العيد",
   prices: { quad: PRICES.quadruple, triple: PRICES.triple, double: PRICES.double },
   waMessage: "السلام عليكم، أريد الاستفسار عن عمرة رمضان 25 يوم 2027. أرجو إرسال تفاصيل البرنامج والأسعار والغرف والتوفر.",
+  waPeriod: "من 10 رمضان إلى 5 شوال (17 فيفري – 15 مارس 2027)",
   outbound: {
     date: "17 فيفري 2027",
     total: "9 س و40 د",
@@ -40,12 +41,10 @@ export const CONFIG: OfferPageConfig = {
     ],
     arrival: "18 فيفري 2027، 03:40 بمطار الملك عبد العزيز بجدة (JED)",
   },
-  nightsInKsa: 25,
-  stayFrom: "18 فيفري 2027 (الوصول إلى جدة)",
 }
 
 export const CATEGORY: Category = categoryOf(CONFIG)
 export const OFFERS: PublicOffer[] = offersOf(CONFIG)
 export const FAQ = faqFor(CONFIG)
 export const DESIGN: PageDesign = designOf(CONFIG)
-export const EXTRAS = { waMessage: CONFIG.waMessage, reserveLabel: "اطلب السعر والتوفر", servicesTitle: "لمحة عن الرحلة" }
+export const EXTRAS = { waMessage: CONFIG.waMessage, waPeriod: CONFIG.waPeriod, reserveLabel: "اطلب السعر والتوفر", servicesTitle: "لمحة عن الرحلة" }

@@ -23,10 +23,8 @@ export interface OfferPageConfig {
   makkahStay: string
   prices: { quad: number; triple: number; double: number }
   waMessage: string
+  waPeriod: string
   outbound: { date: string; total: string; layover: string; legs: [FlightLeg, FlightLeg]; arrival: string }
-  /** nuits en Arabie saoudite calculées d'après les dates de vol (arrivée → départ de Médine), « à confirmer » pour la répartition */
-  nightsInKsa: number
-  stayFrom: string
 }
 
 export const RETURN_TRIP = {
@@ -59,13 +57,30 @@ export const stagesSteps = (c: OfferPageConfig) => [
   { title: "الانطلاق من تونس", text: `${c.outbound.date}، ${c.outbound.legs[0].fromTime} من مطار تونس قرطاج (TUN)، مع توقف بالدوحة.` },
   { title: "الوصول إلى جدة", text: `${c.outbound.arrival}.` },
   { title: "الإقامة بمكة المكرمة", text: `فندق ميسان الملتزم. ${c.makkahStay.replace("الإقامة بمكة المكرمة: ", "")}.` },
-  { title: "الانتقال إلى المدينة المنورة", text: "يوم العيد، ويُحدَّد حسب رؤية هلال شوال. ترتيبات التنقل يؤكدها المستشار." },
+  { title: "الانتقال إلى المدينة المنورة", text: "يوم العيد، ويُحدَّد حسب رؤية هلال شوال. ترتيبات التنقل: غير مؤكدة بعد، يؤكدها المستشار." },
   { title: "الإقامة بالمدينة المنورة", text: "فندق منازل الرحمة. من يوم العيد إلى يوم سفر العودة." },
   { title: "العودة إلى تونس", text: `${RETURN_TRIP.date}، 20:15 من المدينة المنورة (MED) مع توقف بالدوحة، والوصول إلى تونس قرطاج يوم 16 مارس 13:35.` },
 ]
 
-export const stayNote = (c: OfferPageConfig) =>
-  `حسب تواريخ الطيران، الإقامة بالمملكة من ${c.stayFrom} إلى 15 مارس 2027، أي ${c.nightsInKsa} ليلة تقريباً. عدد الليالي في مكة وفي المدينة يؤكده المستشار، لأن يوم العيد يُحدَّد حسب رؤية الهلال.`
+/** numéro isolé en écriture gauche→droite : sans cela, dans un texte arabe, « 98 140 514 » s'affiche « 514 140 98 » */
+export const PHONE_LTR = "\u206698 140 514\u2069"
+
+export const NOT_CONFIRMED = "غير مؤكد"
+
+/** Dates d'après le programme aérien (fourni par le propriétaire) ; tout ce qui concerne les hôtels est NON CONFIRMÉ. AUCUN nombre de nuits n'est déduit. */
+export const datesText = (c: OfferPageConfig) =>
+  [
+    `مؤكد حسب برنامج الطيران:`,
+    `• المغادرة من تونس: ${c.outbound.date}، ${c.outbound.legs[0].fromTime}`,
+    `• الوصول إلى جدة: ${c.outbound.arrival.split(" بمطار")[0]}`,
+    `• المغادرة من المدينة المنورة: ${RETURN_TRIP.date}، 20:15`,
+    `• الوصول إلى تونس: 16 مارس 2027، 13:35`,
+    "",
+    `${NOT_CONFIRMED} بعد (يؤكدها المستشار قبل الحجز):`,
+    "• تاريخ الدخول إلى فندق مكة وتاريخ الخروج منه",
+    "• تاريخ الدخول إلى فندق المدينة وتاريخ الخروج منه",
+    "• عدد الليالي في كل فندق (يوم العيد يُحدَّد حسب رؤية الهلال)",
+  ].join("\n")
 
 export const MAKKAH_TEXT =
   "يقدّم فندق ميسان الملتزم إقامة مريحة في مكة المكرمة، على بُعد نحو 2,7 كم من المسجد الحرام (مسافة تقريبية) و7 كم من غار حراء.\nالموقع: حي العزيزية، منطقة محبس الجن، شارع الطحان.\nالغرف: 362 غرفة مجهزة بتلفزيونات بشاشة مسطحة وبياضات أسرّة مريحة.\nالخدمات: خدمة الغرف ومكتب استقبال يعمل على مدار 24 ساعة."
@@ -93,9 +108,10 @@ export const TO_CONFIRM = [
 ]
 
 export const REASSURANCE = [
-  { title: "مركز حجز Easy2Book", text: "نرد عليك على واتساب وعلى الهاتف: 98 140 514." },
+  { title: "مركز حجز Easy2Book", text: "نرد عليك على واتساب وعلى الهاتف: " + PHONE_LTR + "." },
   { title: "اسأل قبل ما تحجز", text: "تقدر تطرح أسئلتك على واتساب أو الهاتف دون أي التزام." },
   { title: "تأكيد العرض", text: "المستشار يؤكد لك التوفر والتفاصيل قبل تأكيد الحجز." },
+  { title: "كيف تطلب حجزك؟", text: "1) تراسلنا على واتساب. 2) يؤكد لك المستشار التوفر والتفاصيل. 3) يتمّ الحجز معك." },
 ]
 
 export const faqFor = (c: OfferPageConfig, extra: { q: string; a: string }[] = []) => [
@@ -105,8 +121,8 @@ export const faqFor = (c: OfferPageConfig, extra: { q: string; a: string }[] = [
   { q: "كم ليلة في كل مدينة؟", a: `الإقامة بمكة ${c.makkahStay.replace("الإقامة بمكة المكرمة: ", "")}، ثم المدينة المنورة من يوم العيد إلى يوم سفر العودة. العدد الدقيق للّيالي في كل مدينة يؤكده المستشار، لأن يوم العيد يُحدَّد حسب رؤية الهلال.` },
   { q: "ما هي الرحلات الجوية المبرمجة؟", a: "على متن الخطوط القطرية، الدرجة السياحية: تونس ← الدوحة ← جدة في الذهاب، والمدينة المنورة ← الدوحة ← تونس في العودة. الجدول مفصّل في الصفحة وتخضع الأوقات للتأكيد النهائي من شركة الطيران ومن التذاكر." },
   { q: "ماذا يشمل السعر؟", a: "الإقامة في فندق ميسان الملتزم بمكة المكرمة وفي فندق منازل الرحمة بالمدينة المنورة. شمول تذاكر الطيران والتأشيرة والتنقلات والوجبات والتأمين والمرافقة يؤكده المستشار قبل الحجز." },
-  { q: "كيف أؤكد الحجز، وما هي شروط الدفع والإلغاء؟", a: "اضغط على «تحدث مع مستشار على واتساب» أو اتصل بنا على 98 140 514. يؤكد لك المستشار التوفر والتفاصيل، ثم يتمّ الحجز معك. شروط الدفع والإلغاء لم تُنشر بعد في هذه الصفحة، ويؤكدها لك المستشار قبل الحجز." },
-  { q: "كيف أتواصل مع Easy2Book؟", a: "على واتساب أو الهاتف: 98 140 514، ويمكنك طرح أسئلتك قبل الحجز دون أي التزام." },
+  { q: "كيف أؤكد الحجز، وما هي شروط الدفع والإلغاء؟", a: "اضغط على «تحدث مع مستشار على واتساب» أو اتصل بنا على " + PHONE_LTR + ". يؤكد لك المستشار التوفر والتفاصيل، ثم يتمّ الحجز معك. شروط الدفع والإلغاء لم تُنشر بعد في هذه الصفحة، ويؤكدها لك المستشار قبل الحجز." },
+  { q: "كيف أتواصل مع Easy2Book؟", a: "على واتساب أو الهاتف: " + PHONE_LTR + "، ويمكنك طرح أسئلتك قبل الحجز دون أي التزام." },
   ...extra,
 ]
 
@@ -120,7 +136,7 @@ export const categoryOf = (c: OfferPageConfig): Category => ({
 
 /** Cartes de prix : SANS nombre de nuits (le total « 16 / 25 nuits » n'est pas la répartition réelle ; voir stayNote). */
 export const offersOf = (c: OfferPageConfig): PublicOffer[] => {
-  const features = [c.hijri, "الإقامة بمكة المكرمة: فندق ميسان الملتزم", "الإقامة بالمدينة المنورة: فندق منازل الرحمة"]
+  const features = [c.hijri, `الطيران: ${c.outbound.date.replace(" 2027", "")} ← ${RETURN_TRIP.date.replace(" 2027", "")}`, "مكة المكرمة: فندق ميسان الملتزم", "المدينة المنورة: فندق منازل الرحمة", "عدد الليالي: غير مؤكد بعد (يؤكده المستشار)"]
   const mk = (id: string, name: string, detail: string, price: number, position: number): PublicOffer => ({
     id: `static-${c.slug}-${id}`, category_id: `static-${c.slug}`, product: "omra", name, sku: null, tag: null, destination: "مكة المكرمة والمدينة المنورة",
     departure_date: c.departure, nights: null, nights_detail: null, price, price_before: null, seats_total: null, seats_sold: 0,
@@ -143,11 +159,12 @@ export function designOf(c: OfferPageConfig): PageDesign {
   d.deadline = ""
   d.blocks = [
     block("etapes0001", "steps", "برنامج الرحلة", { items: stagesSteps(c) }),
-    block("sejour0001", "notice", "مدة الإقامة", { text: stayNote(c) }),
+    block("dates0001", "text", "التواريخ: ما هو مؤكد وما هو غير مؤكد", { text: datesText(c) }),
     block("mecque0001", "image_text", "فندق ميسان الملتزم — مكة المكرمة", { text: MAKKAH_TEXT, images: ["/hotel/maysan-facade.jpg"] }),
     block("mecque0002", "gallery", "صور فندق ميسان الملتزم", { images: ["/hotel/maysan-restaurant.jpg", "/hotel/maysan-restaurant-entree.jpg", "/hotel/maysan-lavabo.jpg", "/hotel/maysan-douche.jpg"] }),
     block("medine0001", "image_text", "فندق منازل الرحمة — المدينة المنورة", { text: MEDINA_TEXT, images: ["/hotel/manazil-facade.webp"] }),
     block("medine0002", "gallery", "صور فندق منازل الرحمة", { images: ["/hotel/manazil-hall.webp", "/hotel/manazil-couloir.webp", "/hotel/manazil-chambre-1.webp", "/hotel/manazil-chambre-2.webp"] }),
+    block("cta0002", "cta", "هل أعجبك البرنامج؟", { text: "اطلب السعر والتوفر حسب نوع الغرفة مباشرة على واتساب.", cta: "whatsapp", ctaLabel: "اطلب السعر والتوفر على واتساب" }),
     block("vol0001", "steps", `برنامج الطيران — الذهاب: ${c.outbound.date} (المدة الجملية ${c.outbound.total})`, { items: flightSteps(c.outbound.legs, c.outbound.layover) }),
     block("vol0003", "steps", `برنامج الطيران — العودة: ${RETURN_TRIP.date} (المدة الجملية ${RETURN_TRIP.total})`, { items: flightSteps(RETURN_TRIP.legs, RETURN_TRIP.layover) }),
     block("vol0002", "notice", FLIGHT_CARRIER, { text: FLIGHT_NOTE }),
@@ -162,11 +179,12 @@ export function designOf(c: OfferPageConfig): PageDesign {
   d.sections = [
     { key: "services", visible: true },
     { key: "block:etapes0001", visible: true },
-    { key: "block:sejour0001", visible: true },
+    { key: "block:dates0001", visible: true },
     { key: "block:mecque0001", visible: true },
     { key: "block:mecque0002", visible: true },
     { key: "block:medine0001", visible: true },
     { key: "block:medine0002", visible: true },
+    { key: "block:cta0002", visible: true },
     { key: "offers", visible: true },
     { key: "block:vol0001", visible: true },
     { key: "block:vol0003", visible: true },
