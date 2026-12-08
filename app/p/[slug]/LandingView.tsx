@@ -48,7 +48,12 @@ const N = {
   ar: { video: "الفيديو الإعلاني", services: "تفاصيل البرنامج", prices: "الأسعار والحجز", reviews: "آراء الزوار", faq: "أسئلة شائعة", menu: "القائمة" },
 } as const
 
-export function LandingView({ category, offers, preview = false, design = null }: { category: Category; offers: PublicOffer[]; preview?: boolean; design?: PageDesign | null }) {
+/**
+ * `direct` (pages codées seulement, jamais lu depuis la base) : CONTACT DIRECT sans formulaire. Tous les boutons de réservation ouvrent WhatsApp
+ * (même lien et même suivi « Contact » que les autres boutons WhatsApp : un clic n'est ni une conversation ni une vente), et le formulaire
+ * de réservation ainsi que le bloc d'avis des visiteurs ne sont pas affichés. Par défaut `false` : aucune page existante ne change.
+ */
+export function LandingView({ category, offers, preview = false, design = null, direct = false }: { category: Category; offers: PublicOffer[]; preview?: boolean; design?: PageDesign | null; direct?: boolean }) {
   const lang = category.lang
   const t = T[lang]
   const dir = lang === "ar" ? "rtl" : "ltr"
@@ -71,7 +76,7 @@ export function LandingView({ category, offers, preview = false, design = null }
   const hasPromo = offers.some((o) => o.price_before !== null && Number(o.price_before) > Number(o.price))
   const split = design?.hero === "split"
   const heroVideo = split ? design?.blocks.find((b) => b.type === "video") ?? null : null
-  const reviewed = REVIEW_PAGE_KEYS.includes(category.slug) && lang === "ar"
+  const reviewed = !direct && REVIEW_PAGE_KEYS.includes(category.slug) && lang === "ar"
   const priceByOffer = Object.fromEntries(offers.map((o) => [label(o), Number(o.price)]))
   const faq = design && design.faq.length ? design.faq : faqFor(family, lang, quote)
 
@@ -86,6 +91,8 @@ export function LandingView({ category, offers, preview = false, design = null }
     if (preview) { e.preventDefault(); return }
     handleWhatsAppClick(e, { product: category.product, niche: category.slug, ...extra } as Parameters<typeof handleWhatsAppClick>[1])
   }
+  /** cible des boutons de réservation : le formulaire de la page, ou WhatsApp en contact direct */
+  const reserve = (location: string) => (direct ? { href: wa(), target: "_blank", rel: "noopener noreferrer", onClick: onWa({ location }), "data-direct": "whatsapp" } : { href: "#reservation" })
   const title = (txt: string) => <h2 className={`text-2xl font-black mb-4 ${st.sectionTitle}`}>{txt}</h2>
 
   /** Bloc personnalisé : TEXTE BRUT échappé par React, images en https:// ou « /… » (validées à l'enregistrement ET à la lecture), aucune ressource tierce. */
@@ -120,7 +127,7 @@ export function LandingView({ category, offers, preview = false, design = null }
           {b.text && <p className="mt-2 text-gray-700 whitespace-pre-line">{b.text}</p>}
           {b.cta === "whatsapp"
             ? <a href={wa()} target="_blank" rel="noopener noreferrer" onClick={onWa({ location: `block-${b.id}` })} className="mt-4 inline-block bg-e2b-wa hover:bg-e2b-wa-dark text-white font-black px-6 py-3 rounded-2xl">💬 {b.ctaLabel}</a>
-            : <a href="#reservation" className={`mt-4 inline-block text-white font-black px-6 py-3 rounded-2xl ${st.button}`}>{b.ctaLabel}</a>}
+            : <a {...reserve(`block-${b.id}`)} className={`mt-4 inline-block text-white font-black px-6 py-3 rounded-2xl ${st.button}`}>{b.ctaLabel}</a>}
         </div>, true)
       case "video":
         // fichier du site (chemin validé à l'enregistrement ET à la lecture), chargé à la demande : rien n'est téléchargé avant le clic
@@ -173,6 +180,8 @@ export function LandingView({ category, offers, preview = false, design = null }
                     soldOut={n === 0}
                     labels={{ reserve: t.reserve, ask: t.ask, full: t.full }}
                     onReserve={() => choose(o)}
+                    reserveHref={direct ? wa(o) : undefined}
+                    onReserveLink={direct ? onWa({ location: `offer-${category.slug}`, offer: label(o), value: Number(o.price) }) : undefined}
                     askHref={wa(o)}
                     onAsk={onWa({ location: `category-${category.slug}`, offer: label(o), value: Number(o.price) })}
                     chipClass={st.chip}
@@ -243,6 +252,7 @@ export function LandingView({ category, offers, preview = false, design = null }
       case "faq":
         return <Easy2BookFAQ key={key} title={t.faq} items={faq} heading={title} />
       case "form":
+        if (direct) return null
         return (
           <Fragment key={key}>
           {reviewed && <ReviewsSection page={category.slug} />}
@@ -289,7 +299,7 @@ export function LandingView({ category, offers, preview = false, design = null }
           phoneLabel={formatPhone(PHONE_NUMBER)}
           whatsappHref={wa()}
           onWhatsApp={onWa({ location: "header" })}
-          cta={<Easy2BookButton href="#reservation" variant="brand" className="text-sm font-bold px-4 py-2.5 rounded-lg">{ctaLabel}</Easy2BookButton>}
+          cta={<Easy2BookButton {...reserve("header")} variant="brand" className="text-sm font-bold px-4 py-2.5 rounded-lg">{ctaLabel}</Easy2BookButton>}
         />
       )}
       {!preview && !split && (
@@ -304,7 +314,7 @@ export function LandingView({ category, offers, preview = false, design = null }
           taglineOnMobile={lang === "ar"}
           phoneAriaLabel={t.call}
           menuLabel={N[lang].menu}
-          cta={<a href="#reservation" className={`text-white text-sm sm:text-base font-bold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full shrink-0 ${st.button}`}>{ctaLabel}</a>}
+          cta={<a {...reserve("header")} className={`text-white text-sm sm:text-base font-bold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full shrink-0 ${st.button}`}>{ctaLabel}</a>}
         />
       )}
       {preview && <div className="bg-amber-100 text-amber-900 text-sm font-bold text-center py-2 px-3" role="status">{t.preview}</div>}
@@ -317,7 +327,7 @@ export function LandingView({ category, offers, preview = false, design = null }
           description={category.description}
           priceLine={showFrom && from !== null ? <p className="mt-3 font-black text-lg text-gray-900">{t.from} <span dir="ltr">{fmt(from)}</span> TND {t.perPerson}</p> : null}
           actions={<>
-            <Easy2BookButton href="#reservation" variant="page" className={`inline-block font-black px-6 py-3 rounded-2xl ${st.button}`}>{ctaLabel}</Easy2BookButton>
+            <Easy2BookButton {...reserve("hero")} variant="page" className={`inline-block font-black px-6 py-3 rounded-2xl ${st.button}`}>{ctaLabel}</Easy2BookButton>
             {design?.cta.whatsapp && <Easy2BookWhatsAppCTA href={wa()} onClick={onWa({ location: "hero" })} className="inline-block font-black px-6 py-3 rounded-2xl">💬 {t.whatsappCta}</Easy2BookWhatsAppCTA>}
           </>}
           media={heroVideo ? (
@@ -350,7 +360,7 @@ export function LandingView({ category, offers, preview = false, design = null }
               </p>
             )}
             <div className="mt-4 hidden sm:flex flex-wrap gap-3">
-              <a href="#reservation" className={`inline-block text-white font-black px-6 py-3 rounded-2xl ${st.button}`}>{ctaLabel}</a>
+              <a {...reserve("hero")} className={`inline-block text-white font-black px-6 py-3 rounded-2xl ${st.button}`}>{ctaLabel}</a>
               {design?.cta.whatsapp && <a href={wa()} target="_blank" rel="noopener noreferrer" onClick={onWa({ location: "hero" })} className="inline-block bg-e2b-wa hover:bg-e2b-wa-dark text-white font-black px-6 py-3 rounded-2xl">💬 {t.whatsappCta}</a>}
             </div>
           </div>
@@ -364,7 +374,7 @@ export function LandingView({ category, offers, preview = false, design = null }
       {!preview && !split && <SiteFooter whatsappHref={wa()} onWhatsApp={onWa({ location: "footer" })} lang={lang} />}
 
       <div style={{ bottom: "var(--consent-h, 0px)" }} className="sm:hidden fixed inset-x-0 bottom-0 z-50 bg-white border-t px-3 py-2 grid grid-cols-[1fr_auto_auto] gap-2">
-        <a href="#reservation" className={`text-white font-black rounded-xl py-3 text-center ${st.button}`}>{ctaLabel}</a>
+        <a {...reserve("sticky")} className={`text-white font-black rounded-xl py-3 text-center ${st.button}`}>{ctaLabel}</a>
         <a href={wa()} target="_blank" rel="noopener noreferrer" onClick={onWa({ location: "sticky" })} className="bg-e2b-wa hover:bg-e2b-wa-dark text-white font-black rounded-xl px-4 py-3" aria-label="WhatsApp">💬</a>
         <a href={`tel:+216${PHONE_NUMBER}`} aria-label={t.call} className="border rounded-xl px-4 py-3">📞</a>
       </div>
