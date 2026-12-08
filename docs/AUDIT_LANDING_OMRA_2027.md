@@ -45,15 +45,15 @@ Non modifié (à signaler) : les deux pages restent en `noindex, follow` (décis
 |---|---:|---:|---:|---|
 | Compréhension de l'offre | 15 | 9 | 14 | Titre, dates, deux étapes, chronologie, bloc des dates confirmées / non confirmées. −1 : dates d'hôtel et nuits non confirmées |
 | Hero et première impression | 15 | 6 | 12 | Photo réelle, titre propre, prix, deux CTA. −3 : aucune vidéo propre à ces offres, photo en bandeau recadré |
-| Présentation des prix | 15 | 10 | 14 | Trois cartes, « ابتداءً من », aucune fausse réduction. −1 : devise supposée |
+| Présentation des prix | 15 | 10 | 15 | Trois cartes, « ابتداءً من », prix par personne en TND (confirmé), aucune fausse réduction |
 | Transparence des prestations | 15 | 6 | 14 | Inclus / à confirmer séparés, note vol, nuits signalées. −1 : paiement et annulation inconnus |
 | Hôtels et programme | 10 | 6 | 9 | Chronologie, deux hôtels avec photos réelles. −1 : pas de nuits par hôtel |
 | Confiance et réassurance | 10 | 4 | 7 | Faits uniquement (contact, questions sans engagement, confirmation). Aucun avis ni certification inventés, donc plafonné |
 | Conversion WhatsApp | 15 | 9 | 14 | Message arabe par page avec période et type de chambre, 12 liens, CTA du milieu, barre mobile. −1 : envoi réel dans WhatsApp non testé (fenêtre ouverte et URL vérifiées, aucun message envoyé) |
 | Mobile et performance | 5 | 4 | 4 | 0 défilement horizontal à 360, 375, 390, 430, 768 et 1440 px (L) ; premier écran vérifié à 360×640 et 390×844 ; Lighthouse non exécuté |
-| **Total** | **100** | **54** | **88** | |
+| **Total** | **100** | **54** | **89** | |
 
-**Objectif de 90 non atteint (88/100)** : l'écart tient à des éléments qu'on ne peut pas inventer (vidéo, nuits par hôtel, paiement et annulation, avis). Ils sont notés dans « à confirmer ».
+**Objectif de 90 non atteint (89/100)** : l'écart tient à des éléments qu'on ne peut pas inventer (vidéo, nuits par hôtel, paiement et annulation, avis). Ils sont notés dans « à confirmer ».
 
 ## 5. Vérification des dates et du programme aérien (complément)
 
@@ -84,3 +84,52 @@ Les numéros de vol et les horaires ont été fournis par le propriétaire : ils
 - **L, WhatsApp** (14 boutons, 7 par page, testés un par un) : CTA du hero, 3 cartes, CTA du milieu, CTA final, barre flottante mobile. Pour chacun : fenêtre ouverte sur `wa.me/21698140514`, message arabe de la page avec la période ; pour les cartes, le type de chambre et le prix. Aucun message envoyé (WhatsApp lui-même est intercepté).
 - **L, analytique existante** (avec consentement accordé, appel `/api/track` intercepté) : chaque clic déclenche l'événement `Contact` avec son emplacement (`hero`, `offer-<page>` avec l'offre et la chambre, `block-cta0002`, `block-cta0001`, `sticky`). L'affichage de la page est compté par le compteur de visites anonyme existant (Vercel Analytics), actif en production seulement : **non testé en local**. Aucun nouvel outil, aucune donnée personnelle ajoutée.
 - **CI** : à lire sur la PR. **P** : rien de cette branche n'est en production.
+
+## 7. Audit final avant fusion (PR #110) — résultats réels
+
+### 7.1 Intégrité Git et CI
+- Head vérifié par l'API GitHub : le SHA annoncé `4932724…` puis les commits suivants de la même branche (voir la PR pour le SHA final). Fusion possible : **aucun conflit avec `main`** (`b3037cb`, qui contient la PR #109).
+- Fichiers modifiés (hors captures) : `app/omra-10-derniers-jours/{content.ts,page.tsx}`, `app/omra-ramadan-25-jours/{content.ts,page.tsx}`, `app/omra-offres/shared.ts` (nouveau), `app/p/[slug]/LandingView.tsx`, `tests/omra-offres-ventes.test.ts` (nouveau), `docs/AUDIT_LANDING_OMRA_2027.md`, 20 captures. Supprimés : `tests/omra-10-derniers-jours.test.ts` et `tests/omra-ramadan-25-jours.test.ts`, dont chaque assertion utile (contact direct, noindex, sans base, formulaire conservé sans `direct`, adresse dédiée) est reprise dans le nouveau fichier.
+- **PR #109** : sa seule ligne (« الإقامة بمكة المكرمة: من 10 رمضان إلى العيد ») est conservée sous une autre forme : étape 3 du programme et réponse de la FAQ (test dédié). La PR #110 ne la supprime pas, mais la remplace par la présentation en étapes.
+- Suite complète : **140 fichiers, 1 464 tests verts** (après le dernier complément). `tsc` : 0 erreur. Build de production : **compilé avec succès** ; les deux pages pèsent 163 octets de JavaScript propre (136 ko partagés, comme `/omra-sur-mesure`).
+
+### 7.2 Lighthouse
+**Non exécuté.** Lighthouse n'est pas installé dans le dépôt, et `CLAUDE.md` interdit d'installer un paquet sans GO explicite ; la commande qui le téléchargeait temporairement (`npx`) a été refusée par le contrôle de sécurité de la session. Aucun score Lighthouse n'est donc donné.
+Mesures de remplacement, **ce ne sont pas des scores Lighthouse** : navigateur Chromium, profil mobile (Pixel 5), réseau « 4G lent » (latence 150 ms, 1,6 Mbit/s) et processeur ralenti ×4, build de production local, médiane de 3 passes :
+
+| Mesure | 10 nuits | 25 jours |
+|---|---|---|
+| FCP / LCP | 924 ms / 924 ms | 888 ms / 888 ms |
+| CLS | 0,014 | 0,014 |
+| Temps de blocage total (approximation) | ≈ 223 ms | ≈ 201 ms |
+| Requêtes au chargement | 23 | 23 |
+
+Contrôles d'accessibilité et de SEO faits sans Lighthouse (script) : viewport présent ; titre 62 / 67 caractères ; description raccourcie à moins de 160 caractères (elle dépassait 180) ; URL canonique présente ; 42 titres sans niveau sauté ; aucun lien ni bouton sans nom ; aucun identifiant en double ; aucune cible tactile de moins de 44 px hors en-tête ; toutes les images avec `alt`. **Contraste des couleurs non mesuré.**
+Point à connaître, non modifié car il touche toutes les pages : la balise racine du site porte `lang="fr"` ; le contenu arabe est balisé `lang="ar"` au niveau de la page.
+
+### 7.3 Matrice commerciale
+
+| Information | 10 nuits | 25 jours | Source |
+|---|---|---|---|
+| Prix par personne | **Vérifié** : 6 700 / 7 200 / 8 000 | **Vérifié** : 5 900 / 6 200 / 6 500 | Messages du propriétaire du 08/12 et « TND/personne » du prompt ; test d'égalité |
+| Devise | **Vérifiée** : TND | **Vérifiée** : TND | Prompt du propriétaire |
+| Dates (départ, arrivée, retour) | **Vérifiées** : 27/02 → 28/02, retour 15/03 | **Vérifiées** : 17/02 → 18/02, retour 15/03 | Programme aérien fourni, durées recalculées |
+| Hôtels | **Vérifiés** : Maysan Al Moltazem, Manazil Al Rahma | **Vérifiés** : idem | Messages du propriétaire ; photos fournies par lui |
+| Check-in / check-out des hôtels | **Non confirmé** | **Non confirmé** | Affiché « غير مؤكد » |
+| Nuits par ville | **Non confirmées** (aucun nombre affiché) | **Non confirmées** (aucun nombre affiché) | Le jour de l'Aïd dépend de l'observation du croissant |
+| Billets d'avion (inclus dans le prix) | **Non confirmé** (le programme est donné, pas l'inclusion) | **Non confirmé** | Liste « يؤكدها المستشار » |
+| Visa | **Non confirmé** | **Non confirmé** | idem |
+| Transferts | **Non confirmés** | **Non confirmés** | idem |
+| Repas | **Non confirmés** | **Non confirmés** | idem |
+| Assurance | **Non confirmée** | **Non confirmée** | idem |
+| Accompagnement | **Non confirmé** | **Non confirmé** | idem |
+| Paiement | **Non confirmé** | **Non confirmé** | idem |
+| Annulation | **Non confirmée** | **Non confirmée** | idem |
+
+Aucune de ces prestations n'est annoncée comme incluse : le bloc « مشمول في السعر » ne contient que l'hébergement dans les deux hôtels (test).
+
+### 7.4 WhatsApp et analytique (14 boutons)
+Contrôlés un par un (voir §6) : bon numéro, message arabe avec la période, type de chambre et prix pour les cartes, événement `Contact` avec son emplacement. **Données collectées** (lues dans `app/api/track/route.ts`) : nom de l'événement, identifiant d'événement, emplacement, offre (libellé de la carte), niche (adresse de la page), produit, valeur, paramètres de campagne, identifiant visiteur pseudonyme et référence `E2B-…` ; **aucun texte de message WhatsApp, aucun nom, aucun numéro de téléphone**. Avec le consentement seulement, l'adresse IP et le navigateur partent vers Meta et TikTok côté serveur (mécanisme existant, déjà décrit dans la politique de confidentialité, non modifié par cette PR). Aucun message réel envoyé.
+
+### 7.5 Risques résiduels
+1. Lighthouse non exécuté (installation à autoriser). 2. CI de la PR à relire après le dernier commit. 3. Contraste non mesuré ; `lang="fr"` de la balise racine. 4. Nuits, check-in / check-out, inclusions et conditions de paiement et d'annulation **non confirmés** : la page le dit, mais cela limite la conversion. 5. Pages en `noindex` (décision antérieure). 6. Score 89/100 : l'objectif de 90 n'est pas atteint pour des raisons de données manquantes, pas de technique.

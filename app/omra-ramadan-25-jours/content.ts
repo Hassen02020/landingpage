@@ -4,7 +4,7 @@
 //
 // Les « 25 jours » : dates confirmées par le programme aérien (départ de Tunis 17/02, arrivée à Djeddah 18/02, départ de Médine 15/03) ; dates d'entrée / sortie
 // des hôtels et nuits par hôtel NON CONFIRMÉES (le jour de l'Aïd dépend de l'observation du croissant). Aucun nombre de nuits n'est déduit.
-// HYPOTHÈSE à confirmer : devise = TND, comme les autres pages Omra du site.
+// Devise : TND par personne, confirmée par le propriétaire (message du 08/12/2026).
 import { type PageDesign } from "@/lib/page-builder/design"
 import type { Category, PublicOffer } from "@/lib/server/catalog"
 import { PHONE_LTR, categoryOf, designOf, faqFor, offersOf, type OfferPageConfig } from "@/app/omra-offres/shared"
@@ -14,7 +14,7 @@ export const START = "2027-02-17"
 export const END = "2027-03-15"
 export const MAKKAH_HOTEL = "ميسان الملتزم"
 export const MEDINA_HOTEL = "منازل الرحمة"
-/** prix par personne fournis par le propriétaire (devise : hypothèse TND, voir en-tête) */
+/** prix par personne fournis par le propriétaire (TND, confirmé par le propriétaire) */
 export const PRICES = { quadruple: 5900, triple: 6200, double: 6500 } as const
 
 export const CONFIG: OfferPageConfig = {
@@ -23,7 +23,7 @@ export const CONFIG: OfferPageConfig = {
   headline: "عمرة 25 يوم: رمضان وبداية شوال بين مكة المكرمة والمدينة المنورة",
   description: "من 10 رمضان إلى 5 شوال 1448 هـ (17 فيفري – 15 مارس 2027): مكة المكرمة في فندق ميسان الملتزم، ثم المدينة المنورة في فندق منازل الرحمة. السعر للشخص حسب نوع الغرفة. اطلب السعر والتوفر على واتساب أو الهاتف: " + PHONE_LTR + ".",
   seoTitle: "عمرة 25 يوم في رمضان وبداية شوال 2027 — من 5 900 د.ت | Easy2Book 🕋",
-  seoDescription: "عمرة 25 يوم من 10 رمضان إلى 5 شوال (17 فيفري – 15 مارس 2027): فندق ميسان الملتزم بمكة، فندق منازل الرحمة بالمدينة، برنامج الطيران بالتفصيل. ابتداءً من 5 900 د.ت للشخص. واتساب 98 140 514.",
+  seoDescription: "عمرة 25 يوم من 17 فيفري إلى 15 مارس 2027: فندق ميسان الملتزم بمكة ومنازل الرحمة بالمدينة. من 5 900 د.ت للشخص. واتساب 98 140 514.",
   departure: START,
   hijri: "من 10 رمضان إلى 5 شوال 1448 هـ",
   gregorian: "17 فيفري إلى 15 مارس 2027",
