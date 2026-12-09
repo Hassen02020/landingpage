@@ -155,7 +155,7 @@ export const offersOf = (c: OfferPageConfig): PublicOffer[] => {
   return [mk("quad", "غرفة رباعية", "4 أشخاص في الغرفة", c.prices.quad, 0), mk("triple", "غرفة ثلاثية", "3 أشخاص في الغرفة", c.prices.triple, 1), mk("double", "غرفة ثنائية", "شخصان في الغرفة", c.prices.double, 2)]
 }
 
-export const HERO_IMAGE = { src: "/omra-hero.jpg", alt: "عائلات معتمرة مع Easy2Book في ساحة المسجد الحرام" }
+export const HERO_IMAGE = { src: "/omra-hero-crop.webp", alt: "عائلات معتمرة مع Easy2Book في ساحة المسجد الحرام" }
 
 export function designOf(c: OfferPageConfig): PageDesign {
   const d = defaultDesign("omra")
@@ -171,7 +171,7 @@ export function designOf(c: OfferPageConfig): PageDesign {
     block("etapes0001", "steps", "برنامج الرحلة", { items: stagesSteps(c) }),
     block("dates0001", "text", "التواريخ: ما هو مؤكد وما هو غير مؤكد", { text: datesText(c) }),
     block("mecque0001", "image_text", "فندق ميسان الملتزم — مكة المكرمة", { text: MAKKAH_TEXT, images: ["/hotel/maysan-facade.jpg"] }),
-    block("mecque0002", "gallery", "صور فندق ميسان الملتزم", { images: ["/hotel/maysan-restaurant.jpg", "/hotel/maysan-restaurant-entree.jpg", "/hotel/maysan-lavabo.jpg", "/hotel/maysan-douche.jpg"] }),
+    block("mecque0002", "gallery", "صور فندق ميسان الملتزم", { images: ["/hotel/maysan-restaurant.webp", "/hotel/maysan-restaurant-entree.webp", "/hotel/maysan-lavabo.webp", "/hotel/maysan-douche.webp"] }),
     block("medine0001", "image_text", "فندق منازل الرحمة — المدينة المنورة", { text: MEDINA_TEXT, images: ["/hotel/manazil-facade.webp"] }),
     block("medine0002", "gallery", "صور فندق منازل الرحمة", { images: ["/hotel/manazil-hall.webp", "/hotel/manazil-couloir.webp", "/hotel/manazil-chambre-1.webp", "/hotel/manazil-chambre-2.webp"] }),
     block("cta0002", "cta", "هل أعجبك البرنامج؟", { text: "اطلب السعر والتوفر حسب نوع الغرفة مباشرة على واتساب.", cta: "whatsapp", ctaLabel: "اطلب السعر والتوفر على واتساب" }),

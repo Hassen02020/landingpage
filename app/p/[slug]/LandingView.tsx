@@ -125,11 +125,11 @@ export function LandingView({ category, offers, preview = false, design = null, 
       case "gallery":
         return wrap(<>{title(b.title)}<div className="grid grid-cols-2 md:grid-cols-3 gap-3">{b.images.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={src} src={src} alt={`${b.title} — ${i + 1}`} className="w-full h-40 sm:h-52 object-cover rounded-2xl" loading="lazy" />))}</div></>)
+          <img key={src} src={src} alt={`${b.title} — ${i + 1}`} className="w-full h-40 sm:h-52 object-cover rounded-2xl" loading="lazy" decoding="async" fetchPriority="low" />))}</div></>)
       case "image_text":
         return wrap(<div className="grid gap-5 md:grid-cols-2 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.images[0]} alt={b.title} className="w-full h-56 md:h-72 object-cover rounded-2xl" loading="lazy" />
+          <img src={b.images[0]} alt={b.title} className="w-full h-56 md:h-72 object-cover rounded-2xl" loading="lazy" decoding="async" fetchPriority="low" />
           <div>{title(b.title)}<p className="text-gray-700 whitespace-pre-line leading-relaxed">{b.text}</p></div></div>)
       case "cta":
         return wrap(<div className={`rounded-3xl p-8 text-center ${st.formBand}`}>
@@ -232,7 +232,7 @@ export function LandingView({ category, offers, preview = false, design = null, 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {info.images.slice(0, 6).map((src) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={category.name} className="w-full h-40 sm:h-52 object-cover rounded-2xl" loading="lazy" />
+                <img key={src} src={src} alt={category.name} className="w-full h-40 sm:h-52 object-cover rounded-2xl" loading="lazy" decoding="async" fetchPriority="low" />
               ))}
             </div>
           </section>
