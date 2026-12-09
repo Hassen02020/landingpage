@@ -1,5 +1,5 @@
 // Contenu de la page « عمرة العشر الأواخر » (/omra-10-derniers-jours). Source : l'offre fournie par le propriétaire le 08/12/2026
-// (20 Ramadan → 5 Chawwal, 27/02 → 15/03/2027 ; Maysan Al Moltazem à La Mecque ; Manazil Al Rahma à Médine ; prix par personne : quadruple 6700,
+// (20 Ramadan → 5 Chawwal, 28/02 → 15/03/2027 (début du séjour corrigé le 09/12/2026 : 28 février) ; Maysan Al Moltazem à La Mecque ; Manazil Al Rahma à Médine ; prix par personne : quadruple 6700,
 // triple 7200, double 8000 ; programme aérien Qatar Airways). Parcours de vente et blocs communs : app/omra-offres/shared.ts.
 //
 // CORRECTION : les cartes de prix affichaient « 16 ليلة » (nombre de jours entre les deux dates de Tunis), qui ne correspond ni aux « dix dernières
@@ -18,16 +18,16 @@ export const CONFIG: OfferPageConfig = {
   slug: SLUG,
   name: "عمرة العشر الأواخر",
   headline: "عِش العشر الأواخر من رمضان بين مكة المكرمة والمدينة المنورة",
-  description: "من 20 رمضان إلى 5 شوال (27 فيفري – 15 مارس 2027): مكة المكرمة في فندق ميسان الملتزم، ثم المدينة المنورة في فندق منازل الرحمة. السعر للشخص حسب نوع الغرفة. اطلب السعر والتوفر على واتساب أو الهاتف: " + PHONE_LTR + ".",
+  description: "من 20 رمضان إلى 5 شوال (28 فيفري – 15 مارس 2027): مكة المكرمة في فندق ميسان الملتزم، ثم المدينة المنورة في فندق منازل الرحمة. السعر للشخص حسب نوع الغرفة. اطلب السعر والتوفر على واتساب أو الهاتف: " + PHONE_LTR + ".",
   seoTitle: "عمرة العشر الأواخر من رمضان 2027 — من 6 700 د.ت | Easy2Book 🕋",
-  seoDescription: "عمرة العشر الأواخر من 27 فيفري إلى 15 مارس 2027: فندق ميسان الملتزم بمكة ومنازل الرحمة بالمدينة. من 6 700 د.ت للشخص. واتساب 98 140 514.",
+  seoDescription: "عمرة العشر الأواخر من 28 فيفري إلى 15 مارس 2027: فندق ميسان الملتزم بمكة ومنازل الرحمة بالمدينة. من 6 700 د.ت للشخص. واتساب 98 140 514.",
   departure: DEPARTURE,
   hijri: "من 20 رمضان إلى 5 شوال",
-  gregorian: "27 فيفري إلى 15 مارس 2027",
+  gregorian: "28 فيفري إلى 15 مارس 2027",
   makkahStay: "الإقامة بمكة المكرمة: من 20 رمضان إلى العيد",
   prices: { quad: 6700, triple: 7200, double: 8000 },
   waMessage: "السلام عليكم، أريد الاستفسار عن عمرة العشر الأواخر من رمضان 2027. أرجو إرسال تفاصيل الأسعار والغرف والتوفر.",
-  waPeriod: "من 20 رمضان إلى 5 شوال (27 فيفري – 15 مارس 2027)",
+  waPeriod: "من 20 رمضان إلى 5 شوال (28 فيفري – 15 مارس 2027)",
   // Programme aérien confirmé par le propriétaire (capture du 09/12/2026) : départ dimanche 28 février 2027, trois options d'arrivée.
   outbound: {
     date: "28 فيفري 2027",
