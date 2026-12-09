@@ -1,0 +1,60 @@
+import { existsSync, readFileSync } from "node:fs"
+import { describe, expect, it } from "vitest"
+import { HUB_OFFERS, HUB_SLUG } from "@/app/omra-offres-2027/offers"
+import { CONFIG as C25 } from "@/app/omra-ramadan-25-jours/content"
+import { CONFIG as C10 } from "@/app/omra-10-derniers-jours/content"
+
+const byId = (id: string) => HUB_OFFERS.find((o) => o.id === id)!
+
+describe("page centrale /omra-offres-2027", () => {
+  it("présente exactement cinq offres, dans l'ordre demandé", () => {
+    expect(HUB_OFFERS.map((o) => o.name)).toEqual(["عرض شهر كامل بمكة", "عرض 25 يوم", "عرض العشر الأواخر", "عرض شوال", "عرض حسب الطلب"])
+    expect(HUB_SLUG).toBe("omra-offres-2027")
+  })
+  it("relie les pages réelles et n'invente aucune route", () => {
+    expect(byId("mois-complet").href).toBe("/p/omra-ramadan-complet")
+    expect(byId("25-jours").href).toBe("/omra-ramadan-25-jours")
+    expect(byId("10-derniers-jours").href).toBe("/omra-10-derniers-jours")
+    expect(byId("sur-mesure").href).toBe("/omra-sur-mesure")
+    for (const r of ["omra-ramadan-25-jours", "omra-10-derniers-jours", "omra-sur-mesure"]) expect(existsSync(`app/${r}/page.tsx`)).toBe(true)
+  })
+  it("Shawwal : « التفاصيل قريباً », sans lien, sans prix, sans date", () => {
+    const o = byId("chawwal")
+    expect(o.badge).toBe("التفاصيل قريباً")
+    expect(o.href).toBeNull()
+    expect(o.fromPrice).toBeNull()
+    expect(o.period).toBeNull()
+    expect(o.description).not.toMatch(/\d/)
+  })
+  it("prix lus à la source : pages à code (même valeurs) et catalogue pour le mois complet", () => {
+    expect(byId("25-jours").fromPrice).toBe(C25.prices.quad)
+    expect(byId("10-derniers-jours").fromPrice).toBe(C10.prices.quad)
+    expect(byId("mois-complet").fromPrice).toBe(5900) // landing_offers, 09/12/2026
+    expect(byId("sur-mesure").fromPrice).toBeNull() // page « sur devis »
+  })
+  it("« للشخص » seulement là où la page de l'offre le confirme", () => {
+    expect(byId("25-jours").priceNote).toBe("للشخص")
+    expect(byId("10-derniers-jours").priceNote).toBe("للشخص")
+    expect(byId("mois-complet").priceNote).not.toMatch(/للشخص/)
+  })
+  it("10 derniers jours : seul le départ du 28 février est affiché (pas la période contradictoire de la page)", () => {
+    expect(byId("10-derniers-jours").period).toContain("28 فيفري 2027")
+    expect(byId("10-derniers-jours").period).not.toContain("27 فيفري")
+  })
+  it("les images existent dans public/", () => {
+    for (const o of HUB_OFFERS) if (o.image) expect(existsSync(`public${o.image}`)).toBe(true)
+  })
+  it("la page est noindex, canonique, Open Graph, une seule H1", () => {
+    const page = readFileSync("app/omra-offres-2027/page.tsx", "utf8")
+    expect(page).toContain("index: false")
+    expect(page).toContain("alternates")
+    expect(page).toContain("openGraph")
+    const view = readFileSync("app/omra-offres-2027/HubView.tsx", "utf8")
+    expect(view.match(/<h1[ >]/g)).toHaveLength(1)
+    expect(view).toContain("اكتشف العرض")
+  })
+  it("pas d'appel au CRM : aucun prospect créé par un clic", () => {
+    const view = readFileSync("app/omra-offres-2027/HubView.tsx", "utf8")
+    expect(view).not.toMatch(/api\/leads|ingestExternalLead/)
+  })
+})
