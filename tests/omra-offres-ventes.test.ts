@@ -21,7 +21,7 @@ const render = (P: typeof P10 | typeof P25) => renderToStaticMarkup(createElemen
 const text = (P: typeof P10 | typeof P25) => JSON.stringify({ c: P.CATEGORY, o: P.OFFERS, d: P.DESIGN })
 
 const PAGES = [
-  { name: "10 dernières nuits", P: P10, prices: [6700, 7200, 8000], date: "2027-02-27", wa: "عمرة العشر الأواخر من رمضان 2027", qr: ["QR 1400", "QR 1190", "QR 1399", "QR 1177"], layover: "8 س و10 د" },
+  { name: "10 dernières nuits", P: P10, prices: [6700, 7200, 8000], date: "2027-02-28", wa: "عمرة العشر الأواخر من رمضان 2027", qr: ["QR 1400", "QR 1399", "QR 1177"], layover: "9 س و40 د" },
   { name: "25 jours", P: P25, prices: [5900, 6200, 6500], date: "2027-02-17", wa: "عمرة رمضان 25 يوم 2027", qr: ["QR 1400", "QR 1184", "QR 1399", "QR 1177"], layover: "1 س و45 د" },
 ]
 
@@ -101,6 +101,15 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
 })
 
 const safeDecode = (s: string) => s.replace(/(%[0-9A-Fa-f]{2})+/g, (m) => { try { return decodeURIComponent(m) } catch { return m } })
+
+describe("10 derniers jours : programme aérien confirmé (départ 28 février, trois options)", () => {
+  it("affiche le départ du 28 février 16:00 et les trois arrivées avec leurs durées exactes", () => {
+    const h = render(P10)
+    for (const w of ["28 فيفري 2027", "QR 1400", "16:00", "03:40", "09:10", "10:05", "9 س و40 د", "15 س و10 د", "16 س و5 د", "1 مارس 2027", "QR 1177", "20:15", "13:35", "19 س و20 د"]) expect(h).toContain(w)
+    expect(h).not.toContain("07:25")
+    expect(h).not.toMatch(/برنامج الطيران — الذهاب: 27/)
+  })
+})
 
 describe("LandingView : pages existantes inchangées", () => {
   it("sans `extras`, le message WhatsApp reste le message générique historique", async () => {

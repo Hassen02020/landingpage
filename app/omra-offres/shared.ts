@@ -24,8 +24,17 @@ export interface OfferPageConfig {
   prices: { quad: number; triple: number; double: number }
   waMessage: string
   waPeriod: string
-  outbound: { date: string; total: string; layover: string; legs: [FlightLeg, FlightLeg]; arrival: string }
+  outbound: OutboundSimple | OutboundOptions
 }
+/** Programme détaillé (vol, escale, vol). */
+export interface OutboundSimple { date: string; total: string; layover: string; legs: [FlightLeg, FlightLeg]; arrival: string }
+/** Plusieurs options d'arrivée pour le même vol de départ (horaires exacts du programme, sans détail des correspondances). */
+export interface OutboundOptions { date: string; flight: string; depTime: string; arrivalDate: string; options: { arrival: string; total: string }[] }
+
+const isOptions = (o: OfferPageConfig["outbound"]): o is OutboundOptions => "options" in o
+const depTime = (c: OfferPageConfig) => (isOptions(c.outbound) ? c.outbound.depTime : c.outbound.legs[0].fromTime)
+const arrivalLine = (c: OfferPageConfig) =>
+  isOptions(c.outbound) ? `${c.outbound.arrivalDate}، ${c.outbound.options.map((x) => x.arrival).join(" أو ")} بمطار جدة (JED)` : c.outbound.arrival
 
 export const RETURN_TRIP = {
   date: "15 مارس 2027",
@@ -50,12 +59,17 @@ export const flightSteps = (legs: [FlightLeg, FlightLeg], layover: string) => [
   legItem(legs[1]),
 ]
 
+const optionSteps = (o: OutboundOptions) => [
+  { title: `${o.flight} · تونس قرطاج (TUN) إلى جدة (JED)`, text: `المغادرة ${o.depTime}، مع توقف بالدوحة` },
+  ...o.options.map((x, i) => ({ title: `الخيار ${["الأول", "الثاني", "الثالث"][i] ?? i + 1}: الوصول إلى جدة`, text: `${o.arrivalDate}، ${x.arrival}. المدة الجملية: ${x.total}.` })),
+]
+
 export const FLIGHT_NOTE = "الأوقات خاضعة للتأكيد النهائي من شركة الطيران ومن التذاكر."
 export const FLIGHT_CARRIER = "الخطوط الجوية القطرية، الدرجة السياحية."
 
 export const stagesSteps = (c: OfferPageConfig) => [
-  { title: "الانطلاق من تونس", text: `${c.outbound.date}، ${c.outbound.legs[0].fromTime} من مطار تونس قرطاج (TUN)، مع توقف بالدوحة.` },
-  { title: "الوصول إلى جدة", text: `${c.outbound.arrival}.` },
+  { title: "الانطلاق من تونس", text: `${c.outbound.date}، ${depTime(c)} من مطار تونس قرطاج (TUN)، مع توقف بالدوحة.` },
+  { title: "الوصول إلى جدة", text: `${arrivalLine(c)}.` },
   { title: "الإقامة بمكة المكرمة", text: `فندق ميسان الملتزم. ${c.makkahStay.replace("الإقامة بمكة المكرمة: ", "")}.` },
   { title: "الانتقال إلى المدينة المنورة", text: "يوم العيد، ويُحدَّد حسب رؤية هلال شوال. النقل بين المدينتين مشمول في السعر، وتفاصيل التنظيم تُؤكَّد لاحقاً." },
   { title: "الإقامة بالمدينة المنورة", text: "فندق منازل الرحمة. من يوم العيد إلى يوم سفر العودة." },
@@ -71,8 +85,8 @@ export const NOT_CONFIRMED = "غير مؤكد"
 export const datesText = (c: OfferPageConfig) =>
   [
     `مؤكد حسب برنامج الطيران:`,
-    `• المغادرة من تونس: ${c.outbound.date}، ${c.outbound.legs[0].fromTime}`,
-    `• الوصول إلى جدة: ${c.outbound.arrival.split(" بمطار")[0]}`,
+    `• المغادرة من تونس: ${c.outbound.date}، ${depTime(c)}`,
+    `• الوصول إلى جدة: ${arrivalLine(c).split(" بمطار")[0]}`,
     `• المغادرة من المدينة المنورة: ${RETURN_TRIP.date}، 20:15`,
     `• الوصول إلى تونس: 16 مارس 2027، 13:35`,
     "",
@@ -175,7 +189,7 @@ export function designOf(c: OfferPageConfig): PageDesign {
     block("medine0001", "image_text", "فندق منازل الرحمة — المدينة المنورة", { text: MEDINA_TEXT, images: ["/hotel/manazil-facade.webp"] }),
     block("medine0002", "gallery", "صور فندق منازل الرحمة", { images: ["/hotel/manazil-hall.webp", "/hotel/manazil-couloir.webp", "/hotel/manazil-chambre-1.webp", "/hotel/manazil-chambre-2.webp"] }),
     block("cta0002", "cta", "هل أعجبك البرنامج؟", { text: "اطلب السعر والتوفر حسب نوع الغرفة مباشرة على واتساب.", cta: "whatsapp", ctaLabel: "اطلب السعر والتوفر على واتساب" }),
-    block("vol0001", "steps", `برنامج الطيران — الذهاب: ${c.outbound.date} (المدة الجملية ${c.outbound.total})`, { items: flightSteps(c.outbound.legs, c.outbound.layover) }),
+    block("vol0001", "steps", isOptions(c.outbound) ? `برنامج الطيران — الذهاب: ${c.outbound.date}` : `برنامج الطيران — الذهاب: ${c.outbound.date} (المدة الجملية ${c.outbound.total})`, { items: isOptions(c.outbound) ? optionSteps(c.outbound) : flightSteps(c.outbound.legs, c.outbound.layover) }),
     block("vol0003", "steps", `برنامج الطيران — العودة: ${RETURN_TRIP.date} (المدة الجملية ${RETURN_TRIP.total})`, { items: flightSteps(RETURN_TRIP.legs, RETURN_TRIP.layover) }),
     block("vol0002", "notice", FLIGHT_CARRIER, { text: FLIGHT_NOTE }),
     block("inclus0001", "benefits", "ما يشمله السعر وما لا يشمله", { items: [

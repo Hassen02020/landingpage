@@ -11,7 +11,7 @@ import type { Category, PublicOffer } from "@/lib/server/catalog"
 import { PHONE_LTR, categoryOf, designOf, faqFor, offersOf, type OfferPageConfig } from "@/app/omra-offres/shared"
 
 export const SLUG = "omra-10-derniers-jours"
-export const DEPARTURE = "2027-02-27"
+export const DEPARTURE = "2027-02-28"
 export const RETURN = "2027-03-15"
 
 export const CONFIG: OfferPageConfig = {
@@ -28,15 +28,17 @@ export const CONFIG: OfferPageConfig = {
   prices: { quad: 6700, triple: 7200, double: 8000 },
   waMessage: "السلام عليكم، أريد الاستفسار عن عمرة العشر الأواخر من رمضان 2027. أرجو إرسال تفاصيل الأسعار والغرف والتوفر.",
   waPeriod: "من 20 رمضان إلى 5 شوال (27 فيفري – 15 مارس 2027)",
+  // Programme aérien confirmé par le propriétaire (capture du 09/12/2026) : départ dimanche 28 février 2027, trois options d'arrivée.
   outbound: {
-    date: "27 فيفري 2027",
-    total: "16 س و5 د",
-    layover: "8 س و10 د",
-    legs: [
-      { flight: "QR 1400", from: "تونس قرطاج (TUN)", fromTime: "16:00", to: "الدوحة (DOH)", toTime: "23:15" },
-      { flight: "QR 1190", from: "الدوحة (DOH)", fromTime: "07:25 (28 فيفري)", to: "جدة (JED)", toTime: "10:05" },
+    date: "28 فيفري 2027",
+    flight: "QR 1400",
+    depTime: "16:00",
+    arrivalDate: "1 مارس 2027",
+    options: [
+      { arrival: "03:40", total: "9 س و40 د" },
+      { arrival: "09:10", total: "15 س و10 د" },
+      { arrival: "10:05", total: "16 س و5 د" },
     ],
-    arrival: "28 فيفري 2027، 10:05 بمطار الملك عبد العزيز بجدة (JED)",
   },
 }
 
