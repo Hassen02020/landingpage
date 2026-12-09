@@ -18,6 +18,9 @@ describe("hub des offres Omra 2027", () => {
     expect(OMRA_OFFERS[1].href).toBe("/omra-ramadan-25-jours")
     expect(OMRA_OFFERS[2].href).toBe("/omra-10-derniers-jours")
     expect(OMRA_OFFERS[4].href).toBe("/omra-sur-mesure")
+    expect(OMRA_OFFERS[0].niche).toBe("omra-ramadan-complet")
+    expect(OMRA_OFFERS[1].niche).toBe("omra-ramadan-25-jours")
+    expect(OMRA_OFFERS[2].niche).toBe("omra-10-derniers-jours")
   })
 
   it("reprend les prix connus sans ajouter de prix à Shawwal ni au sur-mesure", () => {

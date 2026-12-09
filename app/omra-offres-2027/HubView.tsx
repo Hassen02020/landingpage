@@ -130,7 +130,7 @@ export function HubView() {
                         content_name: offer.title,
                         content_ids: offer.id,
                         content_category: "omra",
-                        niche: offer.id,
+                        niche: offer.niche,
                       })}
                       className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#003878] px-5 py-3 text-center font-bold text-white transition hover:bg-[#002b5c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003878]"
                     >

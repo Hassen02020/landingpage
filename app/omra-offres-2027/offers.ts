@@ -1,6 +1,7 @@
 export type OmraPrice = { room: string; amount: number }
 export type OmraOffer = {
   id: string
+  niche: string
   title: string
   description: string
   href?: string
@@ -13,7 +14,8 @@ export type OmraOffer = {
 export const OMRA_OFFERS: OmraOffer[] = [
   {
     id: "ramadan-complet",
-    title: "عمرة شهر كامل",
+    niche: "omra-ramadan-complet",
+    title: "عمرة شهر كامل بمكة",
     description: "برنامج رمضان بين مكة المكرمة والمدينة المنورة.",
     href: "/p/omra-ramadan-complet",
     prices: [
@@ -26,6 +28,7 @@ export const OMRA_OFFERS: OmraOffer[] = [
   },
   {
     id: "25-jours",
+    niche: "omra-ramadan-25-jours",
     title: "عمرة 25 يوم",
     description: "إقامة بين مكة المكرمة والمدينة المنورة خلال رمضان وبداية شوال.",
     href: "/omra-ramadan-25-jours",
@@ -40,6 +43,7 @@ export const OMRA_OFFERS: OmraOffer[] = [
   },
   {
     id: "last-ten-days",
+    niche: "omra-10-derniers-jours",
     title: "عمرة العشر الأواخر",
     description: "عِش أجواء العشر الأواخر بين مكة المكرمة والمدينة المنورة.",
     href: "/omra-10-derniers-jours",
@@ -54,6 +58,7 @@ export const OMRA_OFFERS: OmraOffer[] = [
   },
   {
     id: "shawwal",
+    niche: "omra-shawwal",
     title: "عمرة شوال",
     description: "نعمل على إعداد تفاصيل هذا البرنامج.",
     status: "soon",
@@ -61,6 +66,7 @@ export const OMRA_OFFERS: OmraOffer[] = [
   },
   {
     id: "custom",
+    niche: "omra-sur-mesure",
     title: "عمرة حسب الطلب",
     description: "اختَر البرنامج والمدة والفنادق التي تناسبك، واحصل على عرض سعر خاص.",
     href: "/omra-sur-mesure",
