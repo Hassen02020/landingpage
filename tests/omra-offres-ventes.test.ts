@@ -111,6 +111,21 @@ describe("10 derniers jours : programme aérien confirmé (départ 28 février, 
   })
 })
 
+describe("10 derniers jours : période du séjour du 28 février au 15 mars 2027", () => {
+  it("la date incorrecte du 27 février n'apparaît nulle part (texte, SEO, WhatsApp, données) ; la période est 28 février – 15 mars", () => {
+    const all = text(P10) + render(P10) + JSON.stringify(P10.EXTRAS)
+    expect(all).not.toMatch(/27 فيفري|2027-02-27|27\/02/)
+    expect(P10.CONFIG.gregorian).toBe("28 فيفري إلى 15 مارس 2027")
+    expect(P10.CONFIG.waPeriod).toContain("28 فيفري – 15 مارس 2027")
+    expect(P10.CATEGORY.seo_description).toContain("من 28 فيفري إلى 15 مارس 2027")
+    expect(P10.CATEGORY.description).toContain("28 فيفري – 15 مارس 2027")
+    expect(P10.DEPARTURE).toBe("2027-02-28")
+  })
+  it("l'offre 25 jours n'est pas modifiée (17 février – 15 mars)", () => {
+    expect(P25.CONFIG.gregorian).toBe("17 فيفري إلى 15 مارس 2027")
+  })
+})
+
 describe("LandingView : pages existantes inchangées", () => {
   it("sans `extras`, le message WhatsApp reste le message générique historique", async () => {
     const h = safeDecode(renderToStaticMarkup(createElement(LandingView, { category: P25.CATEGORY, offers: P25.OFFERS, design: P25.DESIGN, direct: true })).replace(/&amp;/g, "&"))
