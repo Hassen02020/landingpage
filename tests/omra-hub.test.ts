@@ -19,11 +19,11 @@ describe("page centrale /omra-offres-2027", () => {
     expect(byId("chawwal").href).toBe("/p/omra-chawwal-vip")
     for (const r of ["omra-ramadan-25-jours", "omra-10-derniers-jours", "omra-sur-mesure"]) expect(existsSync(`app/${r}/page.tsx`)).toBe(true)
   })
-  it("Chawwal VIP : lien vers la page dédiée, départ provisoire du 18 mars et prix 5 900 sans « للشخص »", () => {
+  it("Chawwal VIP : lien vers la page dédiée, départ provisoire du 18 mars et prix 5 900 « للشخص »", () => {
     const o = byId("chawwal")
     expect(o.href).toBe("/p/omra-chawwal-vip")
     expect(o.fromPrice).toBe(5900)
-    expect(o.priceNote).toBeNull()
+    expect(o.priceNote).toBe("للشخص")
     expect(o.period).toContain("18 مارس 2027")
     expect(o.period).toContain("مؤقت")
     expect(o.badge).toBe("VIP")

@@ -66,10 +66,10 @@ export const HUB_OFFERS: HubOffer[] = [
     href: "/p/omra-chawwal-vip",
     image: null,
     imageAlt: "",
-    // départ du 18 mars 2027 (provisoire) ; prix 5 900 TND confirmé par le propriétaire (page /p/omra-chawwal-vip, catalogue de production) ; « par personne » non confirmé : non affiché
+    // départ du 18 mars 2027 (provisoire) ; prix 5 900 TND par personne, confirmé par le propriétaire (page /p/omra-chawwal-vip, catalogue de production)
     period: "الانطلاق من تونس يوم 18 مارس 2027 (مؤقت)",
     fromPrice: 5900,
-    priceNote: null,
+    priceNote: "للشخص",
     badge: "VIP",
   },
   {
