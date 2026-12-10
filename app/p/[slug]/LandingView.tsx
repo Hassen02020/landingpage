@@ -342,6 +342,8 @@ export function LandingView({ category, offers, preview = false, design = null, 
           </>}
           media={heroVideo ? (
             <figure id="video" className="mx-auto w-full max-w-[300px] scroll-mt-20">
+              {/* l'affiche de la vidéo est l'élément le plus grand du premier écran (LCP) : téléchargement prioritaire dès le HTML (mesure Lighthouse 10/12/2026 : fetchpriority absent) */}
+              {heroVideo.images[0] && <link rel="preload" as="image" href={heroVideo.images[0]} fetchPriority="high" />}
               <video controls playsInline preload="none" poster={heroVideo.images[0]} className="w-full aspect-[9/16] rounded-3xl bg-black object-cover shadow-2xl" aria-label={heroVideo.title} data-testid="block-video">
                 <source src={heroVideo.video} type={heroVideo.video.endsWith(".webm") ? "video/webm" : "video/mp4"} />
               </video>
