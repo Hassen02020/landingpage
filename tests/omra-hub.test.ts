@@ -8,7 +8,7 @@ const byId = (id: string) => HUB_OFFERS.find((o) => o.id === id)!
 
 describe("page centrale /omra-offres-2027", () => {
   it("présente exactement cinq offres, dans l'ordre demandé", () => {
-    expect(HUB_OFFERS.map((o) => o.name)).toEqual(["عرض شهر كامل بمكة", "عرض 25 يوم", "عرض العشر الأواخر", "عرض شوال", "عرض حسب الطلب"])
+    expect(HUB_OFFERS.map((o) => o.name)).toEqual(["عرض شهر كامل بمكة", "عرض 25 يوم", "عرض العشر الأواخر", "عرض شوال VIP مع دبي", "عرض حسب الطلب"])
     expect(HUB_SLUG).toBe("omra-offres-2027")
   })
   it("relie les pages réelles et n'invente aucune route", () => {
@@ -16,15 +16,17 @@ describe("page centrale /omra-offres-2027", () => {
     expect(byId("25-jours").href).toBe("/omra-ramadan-25-jours")
     expect(byId("10-derniers-jours").href).toBe("/omra-10-derniers-jours")
     expect(byId("sur-mesure").href).toBe("/omra-sur-mesure")
+    expect(byId("chawwal").href).toBe("/p/omra-chawwal-vip")
     for (const r of ["omra-ramadan-25-jours", "omra-10-derniers-jours", "omra-sur-mesure"]) expect(existsSync(`app/${r}/page.tsx`)).toBe(true)
   })
-  it("Shawwal : « التفاصيل قريباً », sans lien, sans prix, sans date", () => {
+  it("Chawwal VIP : lien vers la page dédiée, départ provisoire du 18 mars et prix 5 900 « للشخص »", () => {
     const o = byId("chawwal")
-    expect(o.badge).toBe("التفاصيل قريباً")
-    expect(o.href).toBeNull()
-    expect(o.fromPrice).toBeNull()
-    expect(o.period).toBeNull()
-    expect(o.description).not.toMatch(/\d/)
+    expect(o.href).toBe("/p/omra-chawwal-vip")
+    expect(o.fromPrice).toBe(5900)
+    expect(o.priceNote).toBe("للشخص")
+    expect(o.period).toContain("18 مارس 2027")
+    expect(o.period).toContain("مؤقت")
+    expect(o.badge).toBe("VIP")
   })
   it("prix lus à la source : pages à code (même valeurs) et catalogue pour le mois complet", () => {
     expect(byId("25-jours").fromPrice).toBe(C25.prices.quad)
