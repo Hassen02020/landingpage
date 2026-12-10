@@ -1,0 +1,385 @@
+{
+  "base": "https://landingpage-easy2book.vercel.app",
+  "at": "2026-12-10T08:45:30.868Z",
+  "blocked": [],
+  "results": [
+    {
+      "page": "hub",
+      "name": "HTTP 200",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "titre « عروض العمرة 2027 — اختر برنامجك | Easy2Book 🕋 »",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "une seule H1 (1)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "direction RTL",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "360px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "375px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "390px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "430px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "images chargées (0 en échec)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "erreurs JavaScript (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "cinq cartes",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "liens des cartes avec UTM conservés",
+      "status": "OK",
+      "detail": "/p/omra-ramadan-complet?utm_source=facebook&utm_medium=paid&utm_campaign=controle_prod /omra-ramadan-25-jours?utm_source=facebook&utm_medium=paid&utm_campaign=controle_prod /omra-10-derniers-jours?utm_source=facebook&utm_medium=paid&utm_campaign=controle_prod /omra-sur-mesure?utm_source=facebook&utm_medium=paid&utm_campaign=controle_prod"
+    },
+    {
+      "page": "hub",
+      "name": "carte Shawwal sans lien",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "hub",
+      "name": "lien(s) WhatsApp présent(s) (1)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "HTTP 200",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "titre « عمرة رمضان كامل — Easy2Book »",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "une seule H1 (1)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "direction RTL",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "360px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "375px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "390px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "430px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "images chargées (0 en échec)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "erreurs JavaScript (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "mois-complet",
+      "name": "lien(s) WhatsApp présent(s) (7)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "HTTP 200",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "titre « عمرة 25 يوم في رمضان وبداية شوال 2027 — من 5 900 د.ت | Easy2 »",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "une seule H1 (1)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "direction RTL",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "360px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "375px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "390px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "430px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "images chargées (0 en échec)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "erreurs JavaScript (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "25-jours",
+      "name": "lien(s) WhatsApp présent(s) (12)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "HTTP 200",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "titre « عمرة العشر الأواخر من رمضان 2027 — من 6 700 د.ت | Easy2Book  »",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "une seule H1 (1)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "direction RTL",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "360px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "375px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "390px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "430px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "images chargées (0 en échec)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "erreurs JavaScript (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "aucune mention « 27 فيفري »",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "mention « 28 فيفري » présente",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "10-derniers-jours",
+      "name": "lien(s) WhatsApp présent(s) (12)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "HTTP 200",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "titre « عمرة على كيفك بدون برامج مفروضة — Easy2Book 🕋 »",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "une seule H1 (1)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "direction RTL",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "360px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "375px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "390px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "430px sans débordement horizontal (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "images chargées (0 en échec)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "erreurs JavaScript (0)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "sur-mesure",
+      "name": "lien(s) WhatsApp présent(s) (4)",
+      "status": "OK",
+      "detail": ""
+    },
+    {
+      "page": "toutes",
+      "name": "clic réel sur WhatsApp et réception d'un message",
+      "status": "NON REALISE",
+      "detail": "écriture/lead : hors périmètre lecture seule"
+    },
+    {
+      "page": "toutes",
+      "name": "événements de suivi (consentement) envoyés à /api/track",
+      "status": "NON REALISE",
+      "detail": "demande un consentement accordé : aucun événement ne doit être créé en production"
+    },
+    {
+      "page": "toutes",
+      "name": "soumission du formulaire",
+      "status": "NON REALISE",
+      "detail": "créerait un prospect"
+    }
+  ]
+}
