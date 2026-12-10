@@ -55,7 +55,7 @@ const FAQ = [
   },
   {
     q: "شنوة الفرق بين الأفواج؟",
-    a: "نفس الخدمات في الأفواج الثلاثة. الفرق في تاريخ السفر ومدة الإقامة: 14 ليلة (10 بمكة + 4 بالمدينة) للفوج الأول وعمرة شوال، و25 ليلة (20 بمكة + 5 بالمدينة) للفوج الثاني.",
+    a: "نفس الخدمات في أفواج رمضان. الفرق في تاريخ السفر ومدة الإقامة: 14 ليلة (10 بمكة + 4 بالمدينة) للفوج الأول، و25 ليلة (20 بمكة + 5 بالمدينة) للفوج الثاني. عرض شوال VIP مع دبي له صفحة خاصة بشروطه وبرنامجه.",
   },
   {
     q: "كيفاش نستفيد من عرض المجموعات؟",
@@ -215,7 +215,7 @@ export default function OmraView({ packages = DEFAULT_PACKAGES }: { packages?: O
             عمرة رمضان وشوال <span className="text-amber-300">2027</span>
           </h1>
           <p className="text-base sm:text-lg text-emerald-50/90 mb-6 leading-relaxed">
-            {PACKAGES.length} أفواج:{" "}
+            {PACKAGES.length === 2 ? "فوجان" : `${PACKAGES.length} أفواج`}:{" "}
             {PACKAGES.map((p, i) => (
               <span key={p.id}>
                 {i > 0 && " · "}
@@ -318,6 +318,18 @@ export default function OmraView({ packages = DEFAULT_PACKAGES }: { packages?: O
                 </article>
               )
             })}
+          </div>
+
+          {/* Offre VIP : page dédiée (programme, hôtels et conditions propres). Départ provisoire ; prix 5 900 TND par personne confirmé par le propriétaire. */}
+          <div data-offer="chawwal-vip" className="mt-8 rounded-3xl border-2 border-amber-300 bg-amber-50 p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-right">
+            <div className="flex-1">
+              <span className="inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-emerald-950 mb-2">VIP</span>
+              <h3 className="text-xl font-black text-emerald-950">عمرة شوال VIP مع دبي</h3>
+              <p className="text-sm text-gray-700 mt-1">المدينة المنورة ومكة المكرمة مع ليلة في دبي — برنامج وفنادق وشروط خاصة بهذا العرض.</p>
+              <p className="text-sm font-bold text-emerald-900 mt-2">🗓️ الانطلاق من تونس يوم 18 مارس 2027 (مؤقت)</p>
+              <p className="mt-1 text-lg font-black text-emerald-950">5 900 د.ت <span className="text-sm font-semibold text-gray-600">للشخص</span></p>
+            </div>
+            <a href="/p/omra-chawwal-vip" data-cta="vip-offer" className="bg-emerald-950 hover:bg-emerald-900 text-white font-black px-6 py-3.5 rounded-2xl whitespace-nowrap">اكتشف العرض ←</a>
           </div>
 
           {/* Inclus — affiché une seule fois au lieu de 3 listes identiques */}
