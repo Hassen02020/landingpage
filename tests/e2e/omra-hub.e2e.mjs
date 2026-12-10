@@ -50,7 +50,7 @@ check("mois complet → /p/omra-ramadan-complet avec UTM", (await href("mois-com
 check("25 jours → /omra-ramadan-25-jours avec UTM", (await href("25-jours")) === `/omra-ramadan-25-jours?${qs}`)
 check("10 derniers jours → /omra-10-derniers-jours avec UTM", (await href("10-derniers-jours")) === `/omra-10-derniers-jours?${qs}`)
 check("sur mesure → /omra-sur-mesure avec UTM", (await href("sur-mesure")) === `/omra-sur-mesure?${qs}`)
-check("Shawwal : « التفاصيل قريباً », sans lien ni prix", (await page.locator('article[data-offer="chawwal"] a').count()) === 0 && (await page.locator('article[data-offer="chawwal"]').innerText()).includes("التفاصيل قريباً") && !/\d{3}/.test(await page.locator('article[data-offer="chawwal"]').innerText()))
+check("Chawwal VIP → /p/omra-chawwal-vip avec UTM, départ provisoire et prix 5 900", (await href("chawwal")) === `/p/omra-chawwal-vip?${qs}` && (await page.locator('article[data-offer="chawwal"]').innerText()).includes("مؤقت") && /5\s?900/.test(await page.locator('article[data-offer="chawwal"]').innerText()))
 check("Sur mesure : aucun prix ni date inventés", !/\d{3}/.test(await page.locator('article[data-offer="sur-mesure"]').innerText()))
 for (const r of ["/omra-ramadan-25-jours", "/omra-10-derniers-jours", "/omra-sur-mesure"]) {
   const resp = await ctx.request.get(`${BASE}${r}`)
