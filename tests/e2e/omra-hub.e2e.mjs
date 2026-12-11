@@ -33,7 +33,8 @@ await page.goto(URL_ADS, { waitUntil: "networkidle" })
 
 // structure et SEO
 check("une seule balise H1 « عروض العمرة 2027 »", (await page.locator("h1").count()) === 1 && (await page.locator("h1").innerText()).trim() === "عروض العمرة 2027")
-check("sous-titre présent", (await page.locator("header p").nth(1).innerText()).includes("اختر برنامج العمرة الذي يناسبك"))
+check("header du site : logo et lien d'accueil", (await page.locator("header img[src*=\"logo\"], header img").count()) >= 1 && (await page.locator("header a[href=\"/\"]").count()) >= 1)
+check("sous-titre présent", (await page.locator("h1 + p").innerText()).includes("اختر برنامج العمرة الذي يناسبك"))
 check("RTL arabe", (await page.locator("main").evaluate((m) => getComputedStyle(m.parentElement).direction)) === "rtl")
 check("cinq cartes", (await page.locator("article[data-offer]").count()) === 5)
 check("H2 / H3 : cartes en H3 sous un H2", (await page.locator("h2").count()) >= 1 && (await page.locator("article h3").count()) === 5)

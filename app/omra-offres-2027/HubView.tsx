@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { buildWhatsAppUrl, handleWhatsAppClick, trackEvent } from "@/lib/tracking"
+import { SiteHeader } from "@/app/components/SiteHeader"
 import { HUB_OFFERS, HUB_SLUG, type HubOffer } from "./offers"
 
 // Paramètres de campagne reportés sur les liens vers les pages d'offre (l'attribution est aussi gardée en mémoire par AttributionTracker).
@@ -52,7 +53,7 @@ function Card({ offer, qs }: { offer: HubOffer; qs: string }) {
         {offer.period && <p className="text-sm font-semibold text-[var(--e2b-blue)]">📅 {offer.period}</p>}
         {offer.fromPrice !== null && (
           <p className="text-sm text-slate-800">
-            ابتداءً من <strong className="text-lg text-[var(--e2b-blue)]">{money(offer.fromPrice)} د.ت</strong>
+            ابتداءً من <strong className="text-lg text-[var(--e2b-blue)]"><span dir="ltr">{money(offer.fromPrice)}</span> د.ت</strong>
             {offer.priceNote ? ` ${offer.priceNote}` : ""}
           </p>
         )}
@@ -109,15 +110,38 @@ export function HubView() {
 
   return (
     <div dir="rtl" lang="ar" className="min-h-screen bg-[var(--e2b-surface-omra)] text-[var(--e2b-ink)]" style={{ fontFamily: "Tahoma, 'Segoe UI', 'Noto Naskh Arabic', system-ui, sans-serif" }}>
-      <header className="bg-[var(--e2b-blue)] px-4 pb-14 pt-6 text-white">
+      <SiteHeader
+        current="/omra"
+        menuLabel="القائمة"
+        nav={[
+          { href: "/voyages-organises", label: "رحلات منظمة" },
+          { href: "/omra", label: "العمرة" },
+          { href: "/summer-vibes", label: "عروض الفنادق" },
+        ]}
+        tagline="عروض العمرة 2027"
+        taglineOnMobile
+        phoneAriaLabel="اتصل بنا"
+        cta={
+          <a
+            href={buildWhatsAppUrl(WA_MESSAGE)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cta="whatsapp-header"
+            onClick={(e) => handleWhatsAppClick(e, { product: "omra", location: "hub-header", niche: HUB_SLUG })}
+            className="shrink-0 rounded-full bg-[var(--e2b-wa)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--e2b-wa-dark)] sm:px-6 sm:py-3 sm:text-base"
+          >
+            واتساب
+          </a>
+        }
+      />
+      <div className="bg-[var(--e2b-blue)] px-4 pb-14 pt-8 text-white">
         <div className="mx-auto max-w-5xl">
-          <p className="text-sm font-bold tracking-wide text-[var(--e2b-yellow)]" dir="ltr" lang="en">Easy2Book</p>
-          <h1 className="mt-6 text-3xl font-extrabold leading-tight sm:text-4xl">عروض العمرة 2027</h1>
+          <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">عروض العمرة 2027</h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-blue-100 sm:text-lg">
             اختر برنامج العمرة الذي يناسبك واكتشف تفاصيل الرحلة والإقامة والخدمات.
           </p>
         </div>
-      </header>
+      </div>
 
       <main className="mx-auto -mt-8 max-w-5xl px-4 pb-16">
         <section aria-labelledby="programmes">

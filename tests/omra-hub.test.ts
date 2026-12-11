@@ -59,4 +59,9 @@ describe("page centrale /omra-offres-2027", () => {
     const view = readFileSync("app/omra-offres-2027/HubView.tsx", "utf8")
     expect(view).not.toMatch(/api\/leads|ingestExternalLead/)
   })
+  it("hub : en-tête du site avec logo, et prix isolés en LTR pour que les chiffres ne soient pas inversés en arabe", () => {
+    const v = readFileSync("app/omra-offres-2027/HubView.tsx", "utf8")
+    expect(v).toContain("SiteHeader")
+    expect(v).toMatch(/<span dir="ltr">\{money\(offer\.fromPrice\)\}<\/span>/)
+  })
 })
