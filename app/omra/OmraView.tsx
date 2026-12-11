@@ -13,7 +13,7 @@ import { handleWhatsAppClick, trackEvent as sendEvent } from "@/lib/tracking"
 // Données métier (source unique : cartes, formulaire, messages WhatsApp, suivi)
 // ---------------------------------------------------------------------------
 
-import { DEFAULT_PACKAGES, type OmraPackage } from "./packages"
+import { OMRA_PAGE_PACKAGES, type OmraPackage } from "./packages"
 import { waText } from "@/lib/wa-text"
 
 // Libellé enregistré dans le CRM (champ « offre ») et proposé dans le formulaire
@@ -143,8 +143,8 @@ const accentCls: Record<string, { ring: string; chip: string; btn: string }> = {
 // Page
 // ---------------------------------------------------------------------------
 
-export default function OmraView({ packages = DEFAULT_PACKAGES }: { packages?: OmraPackage[] }) {
-  const PACKAGES = packages.length ? packages : DEFAULT_PACKAGES
+export default function OmraView({ packages = OMRA_PAGE_PACKAGES }: { packages?: OmraPackage[] }) {
+  const PACKAGES = packages.length ? packages : OMRA_PAGE_PACKAGES
   const OMRA_PRICE_FROM = Math.min(...PACKAGES.map((p) => p.price))
   const [offer, setOffer] = useState("")
   const [openFaq, setOpenFaq] = useState<number | null>(0)
