@@ -64,8 +64,8 @@ export const HUB_OFFERS: HubOffer[] = [
     name: "عرض شوال VIP مع دبي",
     description: "عمرة شوال VIP بين المدينة المنورة ومكة المكرمة مع ليلة في دبي. التواريخ مؤقتة إلى حين التأكيد النهائي من المورد.",
     href: "/p/omra-chawwal-vip",
-    image: "/omra-hub/hotel-elaf-vip.webp",
-    imageAlt: "واجهة فندق إيلاف بمكة المكرمة قرب المسجد الحرام",
+    image: "/hotel/elaf-kinda-facade.webp",
+    imageAlt: "واجهة فندق إيلاف كندة بمكة المكرمة",
     // départ du 18 mars 2027 (provisoire) ; prix 5 900 TND par personne, confirmé par le propriétaire (page /p/omra-chawwal-vip, catalogue de production)
     period: "الانطلاق من تونس يوم 18 مارس 2027 (مؤقت)",
     fromPrice: 5900,

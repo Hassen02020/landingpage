@@ -27,7 +27,7 @@ describe("page centrale /omra-offres-2027", () => {
     expect(o.period).toContain("18 مارس 2027")
     expect(o.period).toContain("مؤقت")
     expect(o.badge).toBe("VIP")
-    expect(o.image).toBe("/omra-hub/hotel-elaf-vip.webp")
+    expect(o.image).toBe("/hotel/elaf-kinda-facade.webp")
     expect(o.imageAlt).not.toBe("")
   })
   it("prix lus à la source : pages à code (même valeurs) et catalogue pour le mois complet", () => {
