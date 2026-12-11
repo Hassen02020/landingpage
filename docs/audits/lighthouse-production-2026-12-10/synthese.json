@@ -1,0 +1,342 @@
+{
+ "omra-10-derniers-jours": [
+  {
+   "run": 1,
+   "perf": 97,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1017,
+   "lcp": 1830,
+   "tbt": 161,
+   "cls": 0,
+   "si": 1468.4557779028023,
+   "kb": 490,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant.webp 61Ko image/webp",
+    "hotel/maysan-restaurant-entree.webp 58Ko image/webp",
+    "hotel/maysan-lavabo.webp 57Ko image/webp",
+    "hotel/maysan-facade.jpg 49Ko image/jpeg"
+   ]
+  },
+  {
+   "run": 2,
+   "perf": 98,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1089.06,
+   "lcp": 1996.06,
+   "tbt": 124,
+   "cls": 0,
+   "si": 1154.580908613561,
+   "kb": 490,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant.webp 61Ko image/webp",
+    "hotel/maysan-restaurant-entree.webp 58Ko image/webp",
+    "hotel/maysan-lavabo.webp 57Ko image/webp",
+    "hotel/maysan-facade.jpg 49Ko image/jpeg"
+   ]
+  },
+  {
+   "run": 3,
+   "perf": 96,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 945.926,
+   "lcp": 1845.926,
+   "tbt": 216.9999999999999,
+   "cls": 0,
+   "si": 1027.9369600000093,
+   "kb": 490,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant.webp 61Ko image/webp",
+    "hotel/maysan-restaurant-entree.webp 58Ko image/webp",
+    "hotel/maysan-lavabo.webp 57Ko image/webp",
+    "hotel/maysan-facade.jpg 49Ko image/jpeg"
+   ]
+  }
+ ],
+ "omra-ramadan-25-jours": [
+  {
+   "run": 1,
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1037.704,
+   "lcp": 1988.704,
+   "tbt": 94,
+   "cls": 0.01125007197388566,
+   "si": 1037.704,
+   "kb": 490,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant.webp 61Ko image/webp",
+    "hotel/maysan-restaurant-entree.webp 58Ko image/webp",
+    "hotel/maysan-lavabo.webp 57Ko image/webp",
+    "hotel/maysan-facade.jpg 49Ko image/jpeg"
+   ]
+  },
+  {
+   "run": 2,
+   "perf": 96,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1115.908,
+   "lcp": 1842.908,
+   "tbt": 208,
+   "cls": 0,
+   "si": 1289.223922352734,
+   "kb": 490,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant.webp 61Ko image/webp",
+    "hotel/maysan-restaurant-entree.webp 58Ko image/webp",
+    "hotel/maysan-lavabo.webp 57Ko image/webp",
+    "hotel/maysan-facade.jpg 49Ko image/jpeg"
+   ]
+  },
+  {
+   "run": 3,
+   "perf": 98,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1039.828,
+   "lcp": 1841.828,
+   "tbt": 127,
+   "cls": 0.01125007197388566,
+   "si": 1123.9047558005273,
+   "kb": 490,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant.webp 61Ko image/webp",
+    "hotel/maysan-restaurant-entree.webp 58Ko image/webp",
+    "hotel/maysan-lavabo.webp 57Ko image/webp",
+    "hotel/maysan-facade.jpg 49Ko image/jpeg"
+   ]
+  }
+ ],
+ "omra-ramadan-complet": [
+  {
+   "run": 1,
+   "perf": 89,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 935.3085,
+   "lcp": 2285.3085,
+   "tbt": 299.5000000000001,
+   "cls": 0,
+   "si": 4525.224100567374,
+   "kb": 681,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant-entree.jpg 98Ko image/jpeg",
+    "landingpage-easy2book.vercel.app/omra-ramadan-complet-poster.jpg 92Ko image/jpeg",
+    "hotel/maysan-restaurant.jpg 86Ko image/jpeg",
+    "hotel/maysan-lavabo.jpg 85Ko image/jpeg"
+   ]
+  },
+  {
+   "run": 2,
+   "perf": 97,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 969.952,
+   "lcp": 2319.952,
+   "tbt": 122.5,
+   "cls": 0,
+   "si": 2637.0813833207517,
+   "kb": 681,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant-entree.jpg 98Ko image/jpeg",
+    "landingpage-easy2book.vercel.app/omra-ramadan-complet-poster.jpg 92Ko image/jpeg",
+    "hotel/maysan-restaurant.jpg 86Ko image/jpeg",
+    "hotel/maysan-lavabo.jpg 85Ko image/jpeg"
+   ]
+  },
+  {
+   "run": 3,
+   "perf": 90,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 935.083,
+   "lcp": 2285.083,
+   "tbt": 328.5000000000001,
+   "cls": 0,
+   "si": 3043.7046296641815,
+   "kb": 681,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "hotel/maysan-restaurant-entree.jpg 98Ko image/jpeg",
+    "landingpage-easy2book.vercel.app/omra-ramadan-complet-poster.jpg 92Ko image/jpeg",
+    "hotel/maysan-restaurant.jpg 86Ko image/jpeg",
+    "hotel/maysan-lavabo.jpg 85Ko image/jpeg"
+   ]
+  }
+ ],
+ "omra-sur-mesure": [
+  {
+   "run": 1,
+   "perf": 95,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1092.5625,
+   "lcp": 2160.5625,
+   "tbt": 205.5,
+   "cls": 0,
+   "si": 1287.1323837151012,
+   "kb": 277,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "landingpage-easy2book.vercel.app/omra-sur-mesure-poster.jpg 84Ko image/jpeg",
+    "_next/image?url=%2Flogo.png&w=256&q=75 10Ko image/webp",
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6I… 0Ko image/svg+xml",
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6I… 0Ko image/svg+xml"
+   ]
+  },
+  {
+   "run": 2,
+   "perf": 94,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 918.2685,
+   "lcp": 2418.2685,
+   "tbt": 210.0000000000001,
+   "cls": 0.01125007197388566,
+   "si": 993.1766679999855,
+   "kb": 277,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "landingpage-easy2book.vercel.app/omra-sur-mesure-poster.jpg 84Ko image/jpeg",
+    "_next/image?url=%2Flogo.png&w=256&q=75 11Ko image/webp",
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6I… 0Ko image/svg+xml",
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6I… 0Ko image/svg+xml"
+   ]
+  },
+  {
+   "run": 3,
+   "perf": 96,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1049.1444999999999,
+   "lcp": 2489.1445,
+   "tbt": 140,
+   "cls": 0.01125007197388566,
+   "si": 1192.2689096822437,
+   "kb": 277,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "landingpage-easy2book.vercel.app/omra-sur-mesure-poster.jpg 84Ko image/jpeg",
+    "_next/image?url=%2Flogo.png&w=256&q=75 11Ko image/webp",
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6I… 0Ko image/svg+xml",
+    "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6I… 0Ko image/svg+xml"
+   ]
+  }
+ ],
+ "omra-offres-2027": [
+  {
+   "run": 1,
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1071.1255,
+   "lcp": 1678.1255,
+   "tbt": 107,
+   "cls": 0,
+   "si": 1071.1255,
+   "kb": 272,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "omra-hub/hotel-mecque.webp 47Ko image/webp",
+    "omra-hub/mecque-kaaba.webp 38Ko image/webp",
+    "omra-hub/mecque-lever-soleil.webp 22Ko image/webp",
+    "omra-hub/pelerins.webp 18Ko image/webp"
+   ]
+  },
+  {
+   "run": 2,
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 1080,
+   "lcp": 1680,
+   "tbt": 65,
+   "cls": 0,
+   "si": 1106.3750522464352,
+   "kb": 272,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "omra-hub/hotel-mecque.webp 47Ko image/webp",
+    "omra-hub/mecque-kaaba.webp 38Ko image/webp",
+    "omra-hub/mecque-lever-soleil.webp 22Ko image/webp",
+    "omra-hub/pelerins.webp 17Ko image/webp"
+   ]
+  },
+  {
+   "run": 3,
+   "perf": 98,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 69,
+   "fcp": 937.377,
+   "lcp": 2012.377,
+   "tbt": 124,
+   "cls": 0,
+   "si": 1178.2532331885373,
+   "kb": 272,
+   "docStatus": 200,
+   "title": "",
+   "warn": 0,
+   "topImgs": [
+    "omra-hub/hotel-mecque.webp 47Ko image/webp",
+    "omra-hub/mecque-kaaba.webp 38Ko image/webp",
+    "omra-hub/mecque-lever-soleil.webp 22Ko image/webp",
+    "omra-hub/pelerins.webp 17Ko image/webp"
+   ]
+  }
+ ]
+}
