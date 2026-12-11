@@ -64,4 +64,10 @@ describe("page centrale /omra-offres-2027", () => {
     expect(v).toContain("SiteHeader")
     expect(v).toMatch(/<span dir="ltr">\{money\(offer\.fromPrice\)\}<\/span>/)
   })
+  it("hub : pied de page commun du site (réseaux sociaux, contact, mentions légales)", () => {
+    const v = readFileSync("app/omra-offres-2027/HubView.tsx", "utf8")
+    expect(v).toContain("SiteFooter")
+    expect(v).toContain('lang="ar"')
+    expect(v).not.toContain("سياسة الخصوصية</Link>")
+  })
 })
