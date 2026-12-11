@@ -18,3 +18,12 @@ describe("/omra : carte Chawwal VIP et textes de partage", () => {
     expect(view).toContain("فوجان")
   })
 })
+
+describe("/omra : offres intégrées sans l'ancien Chawwal", () => {
+  it("OMRA_PAGE_PACKAGES exclut foj3 (4800, 15 mars) ; DEFAULT_PACKAGES (préréglages) est inchangé", async () => {
+    const { OMRA_PAGE_PACKAGES, DEFAULT_PACKAGES } = await import("@/app/omra/packages")
+    expect(OMRA_PAGE_PACKAGES.map((p) => p.id)).toEqual(["foj1", "foj2"])
+    expect(DEFAULT_PACKAGES).toHaveLength(3)
+    expect(Math.min(...OMRA_PAGE_PACKAGES.map((p) => p.price))).toBe(5500)
+  })
+})
