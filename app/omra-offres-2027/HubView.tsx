@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { buildWhatsAppUrl, handleWhatsAppClick, trackEvent } from "@/lib/tracking"
 import { SiteHeader } from "@/app/components/SiteHeader"
+import { SiteFooter } from "@/app/components/SiteFooter"
 import { HUB_OFFERS, HUB_SLUG, type HubOffer } from "./offers"
 
 // Paramètres de campagne reportés sur les liens vers les pages d'offre (l'attribution est aussi gardée en mémoire par AttributionTracker).
@@ -169,9 +170,11 @@ export function HubView() {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--e2b-line-omra)] px-4 py-6 text-center text-sm text-slate-600">
-        <Link href="/confidentialite" className="underline">سياسة الخصوصية</Link>
-      </footer>
+      <SiteFooter
+        lang="ar"
+        whatsappHref={buildWhatsAppUrl(WA_MESSAGE)}
+        onWhatsApp={(e) => handleWhatsAppClick(e, { product: "omra", location: "hub-footer", niche: HUB_SLUG })}
+      />
     </div>
   )
 }
