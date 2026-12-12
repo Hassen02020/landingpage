@@ -154,6 +154,23 @@ export function HubView() {
           </div>
         </section>
 
+        {/* Vidéo de présentation des offres (fichier du site, aucun service tiers) : chargée seulement à la lecture */}
+        <section aria-labelledby="video-hub" className="mt-12 text-center">
+          <h2 id="video-hub" className="text-xl font-extrabold">شاهد الفيديو</h2>
+          <div className="mx-auto mt-4 w-full max-w-[320px] overflow-hidden rounded-2xl bg-white shadow-sm">
+            <video
+              controls
+              playsInline
+              preload="none"
+              poster="/omra-offres-2027-poster.webp"
+              aria-label="فيديو تقديم عروض العمرة 2027 من Easy2Book"
+              className="aspect-[9/16] w-full bg-black object-cover"
+            >
+              <source src="/omra-offres-2027.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </section>
+
         <section aria-labelledby="aide" className="mt-12 rounded-2xl bg-white p-6 text-center shadow-sm">
           <h2 id="aide" className="text-xl font-extrabold">تحتاج مساعدة في اختيار البرنامج؟</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-slate-700">راسلنا على واتساب ويجيبك فريق Easy2Book.</p>
