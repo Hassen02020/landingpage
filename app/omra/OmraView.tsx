@@ -13,7 +13,7 @@ import { handleWhatsAppClick, trackEvent as sendEvent } from "@/lib/tracking"
 // Données métier (source unique : cartes, formulaire, messages WhatsApp, suivi)
 // ---------------------------------------------------------------------------
 
-import { OMRA_PAGE_PACKAGES, type OmraPackage } from "./packages"
+import { DEFAULT_PACKAGES, type OmraPackage } from "./packages"
 import { waText } from "@/lib/wa-text"
 
 // Libellé enregistré dans le CRM (champ « offre ») et proposé dans le formulaire
@@ -55,7 +55,7 @@ const FAQ = [
   },
   {
     q: "شنوة الفرق بين الأفواج؟",
-    a: "نفس الخدمات في أفواج رمضان. الفرق في تاريخ السفر ومدة الإقامة: 14 ليلة (10 بمكة + 4 بالمدينة) للفوج الأول، و25 ليلة (20 بمكة + 5 بالمدينة) للفوج الثاني. عرض شوال VIP مع دبي له صفحة خاصة بشروطه وبرنامجه.",
+    a: "نفس الخدمات في الأفواج الثلاثة. الفرق في تاريخ السفر ومدة الإقامة: 14 ليلة (10 بمكة + 4 بالمدينة) للفوج الأول وعمرة شوال، و25 ليلة (20 بمكة + 5 بالمدينة) للفوج الثاني. عرض شوال VIP مع دبي له صفحة خاصة بشروطه وبرنامجه.",
   },
   {
     q: "كيفاش نستفيد من عرض المجموعات؟",
@@ -143,8 +143,8 @@ const accentCls: Record<string, { ring: string; chip: string; btn: string }> = {
 // Page
 // ---------------------------------------------------------------------------
 
-export default function OmraView({ packages = OMRA_PAGE_PACKAGES }: { packages?: OmraPackage[] }) {
-  const PACKAGES = packages.length ? packages : OMRA_PAGE_PACKAGES
+export default function OmraView({ packages = DEFAULT_PACKAGES }: { packages?: OmraPackage[] }) {
+  const PACKAGES = packages.length ? packages : DEFAULT_PACKAGES
   const OMRA_PRICE_FROM = Math.min(...PACKAGES.map((p) => p.price))
   const [offer, setOffer] = useState("")
   const [openFaq, setOpenFaq] = useState<number | null>(0)
