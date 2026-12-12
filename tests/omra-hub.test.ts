@@ -72,4 +72,11 @@ describe("page centrale /omra-offres-2027", () => {
     expect(v).toContain('lang="ar"')
     expect(v).not.toContain("سياسة الخصوصية</Link>")
   })
+  it("hub : vidéo hébergée sur le site (mp4 + affiche), chargée à la lecture", () => {
+    const v = readFileSync("app/omra-offres-2027/HubView.tsx", "utf8")
+    expect(v).toContain('src="/omra-offres-2027.mp4"')
+    expect(v).toContain('preload="none"')
+    expect(existsSync("public/omra-offres-2027.mp4")).toBe(true)
+    expect(existsSync("public/omra-offres-2027-poster.webp")).toBe(true)
+  })
 })
