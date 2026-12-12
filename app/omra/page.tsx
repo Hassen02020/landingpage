@@ -3,7 +3,7 @@ import { dbConfigured, withPublicOrg } from "@/lib/server/db"
 import { publicCategory, seatsLeft, type PublicOffer } from "@/lib/server/catalog"
 import { arDate } from "@/lib/dates-ar"
 import OmraView from "./OmraView"
-import { OMRA_PAGE_PACKAGES, type OmraPackage } from "./packages"
+import { DEFAULT_PACKAGES, type OmraPackage } from "./packages"
 
 // Offres lues dans le catalogue (/admin/catalogue, catégorie « omra-2027 »), rafraîchies chaque minute.
 // Catalogue vide ou indisponible : offres intégrées (la page ne casse jamais).
@@ -34,13 +34,13 @@ function toPackage(o: PublicOffer, i: number): OmraPackage {
 }
 
 async function loadPackagesUnscoped(): Promise<{ packages: OmraPackage[]; seo?: { title?: string | null; description?: string | null } }> {
-  if (!dbConfigured()) return { packages: OMRA_PAGE_PACKAGES }
+  if (!dbConfigured()) return { packages: DEFAULT_PACKAGES }
   try {
     const data = await publicCategory(CATEGORY_SLUG)
-    if (!data || data.offers.length === 0) return { packages: OMRA_PAGE_PACKAGES }
+    if (!data || data.offers.length === 0) return { packages: DEFAULT_PACKAGES }
     return { packages: data.offers.map(toPackage), seo: { title: data.category.seo_title, description: data.category.seo_description } }
   } catch {
-    return { packages: OMRA_PAGE_PACKAGES } // migration 0004 non appliquée ou base indisponible
+    return { packages: DEFAULT_PACKAGES } // migration 0004 non appliquée ou base indisponible
   }
 }
 

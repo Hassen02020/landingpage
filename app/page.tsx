@@ -41,7 +41,7 @@ const OFFERS: {
     emoji: "🕋",
     title: "Omra Ramadan & Chawwal 2027",
     subtitle: "14 nuits · Makkah & Médine",
-    price: "Ramadan dès 5 500 TND · Chawwal dès 4 800 TND",
+    price: "Ramadan dès 5 500 TND · Chawwal dès 4 800 TND · Chawwal VIP dès 5 900 TND",
     points: ["Visa + assurance + vol inclus", "Hôtel 3★ proche du Haram", "Accompagnatrice femme"],
     color: "from-emerald-700 to-emerald-900",
   },

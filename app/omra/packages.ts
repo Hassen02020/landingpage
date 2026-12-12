@@ -21,7 +21,3 @@ export const DEFAULT_PACKAGES: OmraPackage[] = [
   { id: "foj2", name: "الفوج الثاني", date: "18 فيفري 2027", shortDate: "18 فيفري", monthLabel: "فيفري 2027", price: 7800, nights: 25, nightsDetail: "20 بمكة + 5 بالمدينة", tag: "⭐ الإقامة الأطول", accent: "amber", seatsLeft: null },
   { id: "foj3", name: "عمرة شوال", date: "15 مارس 2027", shortDate: "15 مارس", monthLabel: "مارس 2027", price: 4800, nights: 14, nightsDetail: "10 بمكة + 4 بالمدينة", tag: "🕌 السعر الأقل", accent: "violet", seatsLeft: null },
 ]
-
-// Offres intégrées AFFICHÉES sur /omra quand le catalogue est indisponible ou masqué : sans l'ancien « عمرة شوال » (4 800 TND, 15 mars), remplacé par la carte VIP.
-// DEFAULT_PACKAGES reste inchangé : il alimente les préréglages du Créateur de pages.
-export const OMRA_PAGE_PACKAGES: OmraPackage[] = DEFAULT_PACKAGES.filter((p) => p.id !== "foj3")
