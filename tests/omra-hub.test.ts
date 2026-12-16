@@ -28,7 +28,7 @@ describe("page centrale /omra-offres-2027", () => {
     expect(o.period).toContain("18 مارس 2027")
     expect(o.period).toContain("مؤقت")
     expect(o.badge).toBe("VIP")
-    expect(o.image).toBe("/hotel/elaf-kinda-facade.webp")
+    expect(o.image).toBe("/omra-hub/elaf-kinda-vip.webp")
     expect(o.imageAlt).not.toBe("")
   })
   it("prix lus à la source : pages à code (même valeurs) et catalogue pour le mois complet", () => {
@@ -89,5 +89,11 @@ describe("page centrale /omra-offres-2027", () => {
     expect(v.href).toBe("/p/omra-chawwal-vip")
     expect(v.fromPrice).toBe(5900)
     expect(n.href).not.toBe(v.href)
+  })
+  it("cartes VIP et sur mesure : images dédiées (photo Elaf Kinda, visuel sur mesure) avec texte alternatif", () => {
+    expect(byId("chawwal").image).toBe("/omra-hub/elaf-kinda-vip.webp")
+    expect(byId("sur-mesure").image).toBe("/omra-hub/sur-mesure.webp")
+    expect(byId("sur-mesure").imageAlt).not.toBe("")
+    expect(existsSync("public/omra-hub/sur-mesure.webp")).toBe(true)
   })
 })
