@@ -14,6 +14,7 @@ import { faqFor } from "@/lib/page-builder/faq"
 import { SECTIONS, STYLE, derive, type FamilyStyle } from "@/lib/page-builder/style"
 import { resolvePrimary, tint, visibleSections, type DesignSection, type PageDesign } from "@/lib/page-builder/design"
 import { Countdown } from "./Countdown"
+import { PROMO_NOTE_AR } from "@/lib/promo-alert"
 import { ReviewsSection } from "@/app/omra/ReviewsSection"
 import { SiteHeader, formatPhone } from "@/app/components/SiteHeader"
 import { SiteFooter } from "@/app/components/SiteFooter"
@@ -328,7 +329,16 @@ export function LandingView({ category, offers, preview = false, design = null, 
         />
       )}
       {preview && <div className="bg-amber-100 text-amber-900 text-sm font-bold text-center py-2 px-3" role="status">{t.preview}</div>}
-      {design?.deadline ? <Countdown deadline={design.deadline} lang={lang} /> : null}
+      {!preview && category.product === "omra" ? (
+        <div className="bg-white border-b border-gray-100">
+          <div className="max-w-5xl mx-auto px-4 py-2">
+            <a href="/omra-offres-2027" data-cta="back-hub" className="inline-flex min-h-[44px] items-center text-sm font-bold text-e2b-blue hover:underline">
+              {lang === "ar" ? "→ العودة إلى كل العروض" : lang === "en" ? "← Back to all offers" : "← Retour à toutes les offres"}
+            </a>
+          </div>
+        </div>
+      ) : null}
+      {design?.deadline ? <Countdown deadline={design.deadline} lang={lang} note={category.product === "omra" && lang === "ar" ? PROMO_NOTE_AR : undefined} /> : null}
       {split ? (
         <Easy2BookHero
           family={family}
