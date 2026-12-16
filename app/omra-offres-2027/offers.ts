@@ -60,6 +60,18 @@ export const HUB_OFFERS: HubOffer[] = [
     priceNote: "للشخص",
   },
   {
+    id: "chawwal-normal",
+    name: "عرض شوال",
+    description: "عمرة شوال لمدة 14 ليلة (10 بمكة + 4 بالمدينة) بفندق أرائك غزة ⭐⭐⭐ قريب من الحرم، مع تأشيرة العمرة والتأمين والطيران.",
+    href: "/p/omra-chawwal",
+    image: null,
+    imageAlt: "",
+    // départ du 15 mars 2027, 4 800 TND par personne : valeurs publiées sur /p/omra-chawwal et /omra (offre normale, distincte du VIP)
+    period: "الانطلاق من تونس يوم 15 مارس 2027",
+    fromPrice: 4800,
+    priceNote: "للشخص",
+  },
+  {
     id: "chawwal",
     name: "عرض شوال VIP مع دبي",
     description: "عمرة شوال VIP بين المدينة المنورة ومكة المكرمة مع ليلة في دبي. التواريخ مؤقتة إلى حين التأكيد النهائي من المورد.",

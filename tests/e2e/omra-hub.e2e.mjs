@@ -37,8 +37,8 @@ check("header du site : logo et lien d'accueil", (await page.locator("header img
 check("pied de page : liens réseaux sociaux officiels", (await page.locator('footer a[href*="facebook.com/Easy2Bookplateforme"]').count()) === 1 && (await page.locator('footer a[href*="instagram.com/easy2book.2025"]').count()) === 1 && (await page.locator('footer a[href*="tiktok.com/@easy2book"]').count()) === 1)
 check("sous-titre présent", (await page.locator("h1 + p").innerText()).includes("اختر برنامج العمرة الذي يناسبك"))
 check("RTL arabe", (await page.locator("main").evaluate((m) => getComputedStyle(m.parentElement).direction)) === "rtl")
-check("cinq cartes", (await page.locator("article[data-offer]").count()) === 5)
-check("H2 / H3 : cartes en H3 sous un H2", (await page.locator("h2").count()) >= 1 && (await page.locator("article h3").count()) === 5)
+check("six cartes", (await page.locator("article[data-offer]").count()) === 6)
+check("H2 / H3 : cartes en H3 sous un H2", (await page.locator("h2").count()) >= 1 && (await page.locator("article h3").count()) === 6)
 const meta = (sel) => page.locator(sel).first().getAttribute("content")
 check("meta robots noindex conservée", (await meta('meta[name="robots"]')).includes("noindex"))
 check("canonique cohérente", (await page.locator('link[rel="canonical"]').getAttribute("href")).endsWith("/omra-offres-2027"))
@@ -52,6 +52,7 @@ check("mois complet → /p/omra-ramadan-complet avec UTM", (await href("mois-com
 check("25 jours → /omra-ramadan-25-jours avec UTM", (await href("25-jours")) === `/omra-ramadan-25-jours?${qs}`)
 check("10 derniers jours → /omra-10-derniers-jours avec UTM", (await href("10-derniers-jours")) === `/omra-10-derniers-jours?${qs}`)
 check("sur mesure → /omra-sur-mesure avec UTM", (await href("sur-mesure")) === `/omra-sur-mesure?${qs}`)
+check("Chawwal normal → /p/omra-chawwal avec UTM, 15 mars et prix 4 800", (await href("chawwal-normal")) === `/p/omra-chawwal?${qs}` && /4\s?800/.test(await page.locator('article[data-offer="chawwal-normal"]').innerText()) && (await page.locator('article[data-offer="chawwal-normal"]').innerText()).includes("15 مارس"))
 check("Chawwal VIP → /p/omra-chawwal-vip avec UTM, départ provisoire et prix 5 900", (await href("chawwal")) === `/p/omra-chawwal-vip?${qs}` && (await page.locator('article[data-offer="chawwal"]').innerText()).includes("مؤقت") && /5\s?900/.test(await page.locator('article[data-offer="chawwal"]').innerText()))
 check("Sur mesure : aucun prix ni date inventés", !/\d{3}/.test(await page.locator('article[data-offer="sur-mesure"]').innerText()))
 for (const r of ["/omra-ramadan-25-jours", "/omra-10-derniers-jours", "/omra-sur-mesure"]) {
