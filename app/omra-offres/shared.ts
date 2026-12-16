@@ -6,6 +6,7 @@
 // Médine est donc « à confirmer ». Types d'avions retirés tant qu'ils ne sont pas confirmés.
 import { defaultDesign, type DesignBlock, type PageDesign } from "@/lib/page-builder/design"
 import type { Category, PublicOffer } from "@/lib/server/catalog"
+import { PROMO_DEADLINE } from "@/lib/promo-alert"
 
 export interface FlightLeg { flight: string; from: string; fromTime: string; to: string; toTime: string; note?: string }
 export interface OfferPageConfig {
@@ -180,7 +181,7 @@ export function designOf(c: OfferPageConfig): PageDesign {
   d.services = strengths(c)
   d.faq = faqFor(c)
   d.testimonials = []
-  d.deadline = ""
+  d.deadline = PROMO_DEADLINE
   d.blocks = [
     block("etapes0001", "steps", "برنامج الرحلة", { items: stagesSteps(c) }),
     block("dates0001", "text", "التواريخ: ما هو مؤكد وما هو غير مؤكد", { text: datesText(c) }),

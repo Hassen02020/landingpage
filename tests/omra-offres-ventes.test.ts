@@ -29,7 +29,7 @@ describe.each(PAGES)("page $name", ({ P, prices, date, wa, qr, layover }) => {
   it("prix par personne et date de départ = ceux du propriétaire ; aucune donnée inventée", () => {
     expect(P.OFFERS.map((o) => Number(o.price))).toEqual(prices)
     for (const o of P.OFFERS) { expect(o.departure_date).toBe(date); expect(o.price_before).toBeNull(); expect(o.seats_total).toBeNull() }
-    expect(P.DESIGN.deadline).toBe("")
+    expect(P.DESIGN.deadline).toBe("2026-12-31")
     expect(P.DESIGN.testimonials).toEqual([])
     expect(text(P)).not.toMatch(/تخفيض|محدود|طيران مباشر|رحلة مباشرة|(?<!\d)(?!50\s*%)\d+\s*%|بقي \d/)
     // Page CODÉE (jamais enregistrée par le Créateur) : le seul plafond dépassé est celui des 12 blocs du Créateur ; toutes les autres règles (longueurs, chemins, couleurs) restent vérifiées.

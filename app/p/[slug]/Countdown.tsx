@@ -15,7 +15,7 @@ const MONTHS_AR = ["جانفي", "فيفري", "مارس", "أفريل", "ماي
 export const deadlineTime = (day: string): number => Date.parse(`${day}T23:59:59+01:00`)
 
 /** Compte à rebours jusqu'à la date limite choisie par l'équipe. N'affiche RIEN côté serveur (évite tout décalage) et disparaît une fois la date passée : il ne modifie jamais les offres. */
-export function Countdown({ deadline, lang, className = "" }: { deadline: string; lang: "fr" | "ar" | "en"; className?: string }) {
+export function Countdown({ deadline, lang, className = "", note }: { deadline: string; lang: "fr" | "ar" | "en"; className?: string; note?: string }) {
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
     setNow(Date.now())
@@ -40,6 +40,7 @@ export function Countdown({ deadline, lang, className = "" }: { deadline: string
           ))}
         </span>
         <span className="text-sm text-white/80">{u.until} {dateText}</span>
+        {note && <p className="w-full text-sm font-bold text-e2b-yellow">{note}</p>}
       </div>
     </div>
   )

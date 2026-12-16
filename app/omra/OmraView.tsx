@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import { SkipLink } from "@/app/components/SkipLink"
 import { SiteHeader } from "@/app/components/SiteHeader"
+import { Countdown } from "@/app/p/[slug]/Countdown"
+import { PROMO_DEADLINE, PROMO_NOTE_AR } from "@/lib/promo-alert"
 import Image from "next/image"
 import { LeadCaptureForm } from "../components/LeadCaptureForm"
 import { ReviewsSection } from "./ReviewsSection"
@@ -256,6 +258,9 @@ export default function OmraView({ packages = DEFAULT_PACKAGES }: { packages?: O
           </ul>
         </div>
       </section>
+
+      {/* ALERTE : date limite de confirmation (Ramadan), compte à rebours */}
+      <Countdown deadline={PROMO_DEADLINE} lang="ar" note={PROMO_NOTE_AR} />
 
       {/* LES 3 DÉPARTS */}
       <section id="aflaj" className="scroll-mt-16 py-12 sm:py-16">
