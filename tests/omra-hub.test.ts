@@ -96,4 +96,12 @@ describe("page centrale /omra-offres-2027", () => {
     expect(byId("sur-mesure").imageAlt).not.toBe("")
     expect(existsSync("public/omra-hub/sur-mesure.webp")).toBe(true)
   })
+  it("Chawwal normal : photo de l'hôtel Almassa Dar Alfaiezeen, nom de l'hôtel cohérent avec la photo", () => {
+    const n = byId("chawwal-normal")
+    expect(n.image).toBe("/omra-hub/chawwal-normal.webp")
+    expect(n.imageAlt).toContain("ALMASSA DAR ALFAIEZEEN")
+    expect(n.description).toContain("المآسة دار الفائزين")
+    expect(n.description).not.toContain("أرائك")
+    expect(existsSync("public/omra-hub/chawwal-normal.webp")).toBe(true)
+  })
 })

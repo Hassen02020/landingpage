@@ -62,10 +62,10 @@ export const HUB_OFFERS: HubOffer[] = [
   {
     id: "chawwal-normal",
     name: "عرض شوال",
-    description: "عمرة شوال لمدة 14 ليلة (10 بمكة + 4 بالمدينة) بفندق أرائك غزة ⭐⭐⭐ قريب من الحرم، مع تأشيرة العمرة والتأمين والطيران.",
+    description: "عمرة شوال لمدة 14 ليلة (10 بمكة + 4 بالمدينة) بفندق المآسة دار الفائزين، مع تأشيرة العمرة والتأمين والطيران.",
     href: "/p/omra-chawwal",
-    image: null,
-    imageAlt: "",
+    image: "/omra-hub/chawwal-normal.webp",
+    imageAlt: "واجهة فندق المآسة دار الفائزين (ALMASSA DAR ALFAIEZEEN)",
     // départ du 15 mars 2027, 4 800 TND par personne : valeurs publiées sur /p/omra-chawwal et /omra (offre normale, distincte du VIP)
     period: "الانطلاق من تونس يوم 15 مارس 2027",
     fromPrice: 4800,
